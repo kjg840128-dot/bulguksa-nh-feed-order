@@ -761,6 +761,13 @@ input::placeholder, textarea::placeholder {
 
   <!-- TAB 1: ORDERS -->
   <section id="tab-orders">
+      <div id="emptyFarmerBanner" class="note-box" style="display:none; border:1px dashed var(--accent); background:var(--accent-soft); padding:12px; margin-bottom:12px;">
+        <strong>🔒 보안 빈 웹앱</strong> · 개인정보 보호를 위해 농가 명단이 비어 있어요.<br>
+        아래 버튼으로 <strong>농가명단 CSV</strong>를 한 번만 불러오면 <strong>이 기기 브라우저에만</strong> 저장됩니다.
+        <div style="margin-top:8px;">
+          <label class="btn btn-primary btn-sm" for="csvFile" style="display:inline-flex; align-items:center; cursor:pointer;">📂 농가 명단 CSV 불러오기</label>
+        </div>
+      </div>
     <div class="card">
       <div class="hero-top">
         <div>
@@ -1109,7 +1116,7 @@ input::placeholder, textarea::placeholder {
       </div>
       <div class="btn-row">
         <label class="file-label" for="csvFile">CSV 파일 선택</label>
-        <input id="csvFile" type="file" accept=".csv,.tsv,.txt" style="display:none;">
+        
       </div>
       <textarea id="bulkPaste" placeholder="예)&#10;홍길동, 경주시 시래동 12-3, 010-1111-2222, 시래, 35.7712, 129.3220, 한우비육 25kg, 우사 앞"></textarea>
       <div class="btn-row">
@@ -2230,7 +2237,6 @@ input::placeholder, textarea::placeholder {
     $('bulkPaste').value = '';
   });
 
-  if ($('btnQuickImportCsv')) $('btnQuickImportCsv').addEventListener('click', () => $('csvFile').click());
   $('csvFile').addEventListener('change', e => {
     const file = e.target.files[0];
     if (!file) return;
@@ -2254,5 +2260,6 @@ input::placeholder, textarea::placeholder {
   render();
 })();
 </script>
+<input id="csvFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0.01;">
 </body>
 </html>
