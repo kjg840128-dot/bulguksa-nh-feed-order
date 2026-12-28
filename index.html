@@ -1677,6 +1677,118 @@ input::placeholder, textarea::placeholder {
 .fx-matrix td.num { font-size: 14.5px !important; font-weight: 800 !important; }
 .fx-matrix tr.total-row td, .fx-matrix tr.store-row td { font-size: 14.5px !important; font-weight: 800 !important; }
 
+
+/* ===== Multi-Date Order Switcher Bar ===== */
+.date-switch-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  flex-wrap: wrap;
+}
+.ds-nav-btn {
+  min-width: 34px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ds-date-input {
+  flex: 1 1 130px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+.ds-quick-btn {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ds-quick-btn.active {
+  background: #15803d;
+  border-color: #14532d;
+  color: #ffffff;
+}
+.ds-label-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--quiet);
+  padding: 0 2px;
+}
+@media (prefers-color-scheme: dark) {
+  .ds-date-input { border-color: #475569; }
+}
+
+
+/* ===== Clean Popup Date Selector Modal ===== */
+.date-pill-trigger {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  border: 2px solid #86efac;
+  background: #ecfdf5;
+  color: #14532d;
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+.date-pill-trigger .dpt-btn {
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #15803d;
+  color: #ffffff;
+  white-space: nowrap;
+}
+@media (prefers-color-scheme: dark) {
+  .date-pill-trigger {
+    background: #103220;
+    border-color: #166534;
+    color: #dcfce7;
+  }
+}
+.dm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.dm-grid .ds-quick-btn {
+  min-height: 48px;
+  font-size: 15px;
+}
+
 </style>
 <meta name="theme-color" content="#16a34a">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
@@ -1797,6 +1909,10 @@ input::placeholder, textarea::placeholder {
     </div>
 
     <div id="orders-sub-farmer">
+      <button type="button" id="btnOpenDateModal" class="date-pill-trigger no-print">
+        <span id="activeDateLabel">📅 주문 날짜</span>
+        <span class="dpt-btn">날짜 변경</span>
+      </button>
       <div class="card" >
       <h2 class="card-title">주문 추가</h2>
       <div class="grid-2">
@@ -2271,8 +2387,33 @@ input::placeholder, textarea::placeholder {
       <button id="niOkBtn" type="button" class="ni-btn-ok">맞아요, 그대로 담기</button>
     </div>
   </div>
+</div>
+
+<!-- Date Selector Popup Window -->
+<div id="dateModal" class="ni-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dmTitle">
+  <div class="ni-card" style="border-color:#15803d;">
+    <div class="ni-badge" style="background:#dcfce7;color:#15803d;">날짜별 주문장 선택</div>
+    <h3 id="dmTitle" class="ni-title">어느 날짜로 주문할까요?</h3>
+    <div class="dm-grid">
+      <button type="button" class="ds-quick-btn" id="btnDateToday">오늘</button>
+      <button type="button" class="ds-quick-btn" id="btnDateTomorrow">내일</button>
+      <button type="button" class="ds-quick-btn" id="btnDateAfter">모레</button>
+    </div>
+    <div class="field" style="text-align:left;margin-bottom:10px;">
+      <label for="orderDatePicker" style="font-size:13px;font-weight:800;">다른 날짜 직접 선택</label>
+      <input type="date" id="orderDatePicker" class="ds-date-input" style="width:100%;height:46px;font-size:15px;">
+    </div>
+    <div id="otherDatesHint" style="font-size:12.5px;color:var(--quiet);margin-bottom:14px;min-height:16px;"></div>
+    <div class="hidden">
+      <button type="button" id="btnPrevDate"></button>
+      <button type="button" id="btnNextDate"></button>
+    </div>
+    <button type="button" id="btnCloseDateModal" class="ni-btn-cancel" style="width:100%;min-height:46px;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;">닫기</button>
+  </div>
+</div>
 
 <script>
+  const $ = id => document.getElementById(id);
 (function() {
   const FEED_ITEMS = [
     '비육중송F', '큰소중기F', '팔공2호', '팔공3호',
@@ -2319,6 +2460,133 @@ input::placeholder, textarea::placeholder {
   let storeRoutePos = localStorage.getItem('bnh_feed_store_pos_v1') !== '' && localStorage.getItem('bnh_feed_store_pos_v1') !== null
     ? Number(localStorage.getItem('bnh_feed_store_pos_v1')) : null;
   let lastRouteSummary = localStorage.getItem('bnh_feed_route_summary_v1') || '';
+
+  // ===== Multi-Date Independent Order Books (오늘 마감 시 다른 날짜로 바로 주문!) =====
+  function isoLocal(d) {
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function shiftIsoDate(iso, deltaDays) {
+    const [y, m, da] = String(iso).split('-').map(Number);
+    const dt = new Date(y, (m || 1) - 1, (da || 1) + deltaDays);
+    return isoLocal(dt);
+  }
+  function formatKoDate(iso) {
+    const [y, m, da] = String(iso).split('-').map(Number);
+    const dt = new Date(y, (m || 1) - 1, da || 1);
+    const days = ['일','월','화','수','목','금','토'];
+    return `${dt.getMonth()+1}월 ${dt.getDate()}일 ${days[dt.getDay()]}요일`;
+  }
+  function dateBookKey(iso) { return `bnh_feed_by_date_v1_${iso}`; }
+  let activeDate = localStorage.getItem('bnh_feed_active_date_v1') || isoLocal(new Date());
+  // Restore last selected date's own order book immediately on startup!
+  try {
+    const _savedBookRaw = localStorage.getItem(dateBookKey(activeDate));
+    if (_savedBookRaw) {
+      const _b = JSON.parse(_savedBookRaw);
+      if (Array.isArray(_b.orders)) orders = _b.orders;
+      if (_b.storeQty && typeof _b.storeQty === 'object') storeQty = _b.storeQty;
+      if (_b.storeRoutePos !== null && _b.storeRoutePos !== undefined && Number.isFinite(Number(_b.storeRoutePos))) {
+        storeRoutePos = Number(_b.storeRoutePos);
+      }
+      if (typeof _b.lastRouteSummary === 'string') lastRouteSummary = _b.lastRouteSummary;
+    }
+  } catch {}
+
+  function saveCurrentDateBook() {
+    try {
+      localStorage.setItem(dateBookKey(activeDate), JSON.stringify({
+        orders,
+        storeQty,
+        storeRoutePos,
+        lastRouteSummary
+      }));
+      localStorage.setItem('bnh_feed_active_date_v1', activeDate);
+    } catch {}
+  }
+
+  function updateDateSwitcherUI() {
+    const tIso = isoLocal(new Date());
+    const tmIso = shiftIsoDate(tIso, 1);
+    const picker = $('orderDatePicker');
+    if (picker && picker.value !== activeDate) picker.value = activeDate;
+    const bt = $('btnDateToday'), btm = $('btnDateTomorrow');
+    if (bt) bt.classList.toggle('active', activeDate === tIso);
+    if (btm) btm.classList.toggle('active', activeDate === tmIso);
+    const bta = $('btnDateAfter');
+    if (bta) bta.classList.toggle('active', activeDate === shiftIsoDate(tIso, 2));
+    const lbl = $('activeDateLabel');
+    if (lbl) {
+      const taIso = shiftIsoDate(tIso, 2);
+      const tag = activeDate === tIso ? '오늘' : (activeDate === tmIso ? '내일' : (activeDate === taIso ? '모레' : '다른 날짜'));
+      lbl.textContent = `📅 ${formatKoDate(activeDate)} (${tag}) 주문장`;
+    }
+    const hint = $('otherDatesHint');
+    if (hint) {
+      const savedDays = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('bnh_feed_by_date_v1_')) {
+          const iso = k.replace('bnh_feed_by_date_v1_', '');
+          if (iso === activeDate) continue;
+          try {
+            const b = JSON.parse(localStorage.getItem(k) || '{}');
+            const fSum = (b.orders || []).reduce((a, o) => a + (Number(o.qty) || 0), 0);
+            const sSum = FEED_ITEMS.reduce((a, it) => a + (Number((b.storeQty || {})[it]) || 0), 0);
+            if (fSum + sSum > 0) savedDays.push(`${iso.slice(5)} ${fSum + sSum}포`);
+          } catch {}
+        }
+      }
+      hint.textContent = savedDays.length ? `다른 날: ${savedDays.slice(0, 3).join(' · ')}` : '';
+    }
+  }
+
+  function switchOrderDate(newIso) {
+    if (!newIso || !/^\d{4}-\d{2}-\d{2}$/.test(newIso)) return;
+    if ($('dateModal')) $('dateModal').classList.add('hidden');
+    if (newIso === activeDate) return;
+    saveCurrentDateBook();
+    activeDate = newIso;
+    localStorage.setItem('bnh_feed_active_date_v1', activeDate);
+    const raw = localStorage.getItem(dateBookKey(activeDate));
+    if (raw) {
+      try {
+        const b = JSON.parse(raw);
+        orders = Array.isArray(b.orders) ? b.orders : [];
+        storeQty = b.storeQty && typeof b.storeQty === 'object' ? b.storeQty : {};
+        storeRoutePos = (b.storeRoutePos !== null && b.storeRoutePos !== undefined && Number.isFinite(Number(b.storeRoutePos))) ? Number(b.storeRoutePos) : null;
+        lastRouteSummary = b.lastRouteSummary || '';
+      } catch {
+        orders = []; storeQty = {}; storeRoutePos = null; lastRouteSummary = '';
+      }
+    } else {
+      orders = []; storeQty = {}; storeRoutePos = null; lastRouteSummary = '';
+    }
+    writeJson(KEYS.orders, orders); if (typeof saveCurrentDateBook === 'function') saveCurrentDateBook();
+    writeJson(KEYS.store, storeQty); if (typeof saveCurrentDateBook === 'function') saveCurrentDateBook();
+    localStorage.setItem('bnh_feed_store_pos_v1', storeRoutePos === null ? '' : String(storeRoutePos));
+    localStorage.setItem('bnh_feed_route_summary_v1', lastRouteSummary);
+    render();
+    const sumNow = orders.reduce((a, o) => a + (Number(o.qty) || 0), 0) + FEED_ITEMS.reduce((a, it) => a + (Number(storeQty[it]) || 0), 0);
+    showToast(`${formatKoDate(activeDate)} 주문장으로 전환했어요 (${sumNow}포)`);
+  }
+
+  $('btnPrevDate').addEventListener('click', () => switchOrderDate(shiftIsoDate(activeDate, -1)));
+  $('btnNextDate').addEventListener('click', () => switchOrderDate(shiftIsoDate(activeDate, 1)));
+  $('btnDateToday').addEventListener('click', () => switchOrderDate(isoLocal(new Date())));
+  $('btnDateTomorrow').addEventListener('click', () => switchOrderDate(shiftIsoDate(isoLocal(new Date()), 1)));
+  if ($('btnDateAfter')) $('btnDateAfter').addEventListener('click', () => switchOrderDate(shiftIsoDate(isoLocal(new Date()), 2)));
+  $('orderDatePicker').addEventListener('change', (e) => switchOrderDate(e.target.value));
+
+  if ($('btnOpenDateModal')) $('btnOpenDateModal').addEventListener('click', () => {
+    updateDateSwitcherUI();
+    $('dateModal').classList.remove('hidden');
+  });
+  if ($('btnCloseDateModal')) $('btnCloseDateModal').addEventListener('click', () => $('dateModal').classList.add('hidden'));
+  if ($('dateModal')) $('dateModal').addEventListener('click', (e) => {
+    if (e.target === $('dateModal')) $('dateModal').classList.add('hidden');
+  });
+
+
   let farmerSortMode = 'dplus_desc'; // 'dplus_desc' | 'name_asc'
   let faxLogs = readJson('bnh_feed_fax_log_v1', []);
   function copyTextSafe(txt) {
@@ -2389,7 +2657,7 @@ input::placeholder, textarea::placeholder {
       ctx.textAlign = 'left';
       const now = new Date();
       const dStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
-      ctx.fillText('발송일시: ' + dStr + '  (A4 가로)', padX, 134);
+      ctx.fillText('배송일: ' + formatKoDate(activeDate) + '   |   발송: ' + dStr, padX, 134);
       ctx.textAlign = 'right';
       ctx.fillText('Tel. ' + (settings.telNum || '053)380-3511~3513') + '   Fax. ' + (settings.faxNum || '053)383-4475'), W - padX, 134);
 
@@ -2475,7 +2743,6 @@ input::placeholder, textarea::placeholder {
 
   let activeTab = sessionStorage.getItem('bnh_feed_tab') || 'home';
 
-  const $ = id => document.getElementById(id);
   function showToast(msg) {
     const el = $('toast');
     el.textContent = msg;
@@ -2739,7 +3006,7 @@ input::placeholder, textarea::placeholder {
     orders = newOrders;
     storeRoutePos = newStoreLoadPos;
     lastRouteSummary = zoneSeqNames.join(' → ');
-    writeJson(KEYS.orders, orders);
+    writeJson(KEYS.orders, orders); if (typeof saveCurrentDateBook === 'function') saveCurrentDateBook();
     localStorage.setItem('bnh_feed_store_pos_v1', storeRoutePos === null ? '' : String(storeRoutePos));
     localStorage.setItem('bnh_feed_route_summary_v1', lastRouteSummary);
     render();
@@ -3159,7 +3426,7 @@ input::placeholder, textarea::placeholder {
     // Fax matrix preview (불국사농협 배합사료 주문서 (대구축협))
     const now = new Date();
     const days = ['일','월','화','수','목','금','토'];
-    $('fxDate').textContent = `${now.getMonth()+1}월 ${now.getDate()}일 ${days[now.getDay()]}요일`;
+    $('fxDate').textContent = formatKoDate(activeDate);
     $('fxTitle').textContent = `불국사농협 배합사료 주문서 (${settings.faxTo || '대구축협'})`;
     $('fxTel').textContent = `Tel. ${settings.telNum || '053)380-3511~3513'}`;
     $('fxNum').textContent = `Fax. ${settings.faxNum || '053)383-4475'}`;
@@ -3386,6 +3653,7 @@ input::placeholder, textarea::placeholder {
 
     renderFaxLogs();
     // Farmer list (default: D+ 내림차순 — oldest order first!)
+    updateDateSwitcherUI();
     syncHomeBadges();
     $('farmerCount').textContent = farmers.length;
     const fList = $('farmerList');
@@ -3620,7 +3888,7 @@ input::placeholder, textarea::placeholder {
         totalAdded += it.qty;
       });
       recordFarmerHistory(name, itemsToAdd.map(it => it.item));
-      writeJson(KEYS.orders, orders);
+      writeJson(KEYS.orders, orders); if (typeof saveCurrentDateBook === 'function') saveCurrentDateBook();
       // Auto-update farmer's lastOrderDate to today
       const fmMatch = farmers.find(fm => fm.name === name);
       if (fmMatch) {
@@ -3678,15 +3946,15 @@ input::placeholder, textarea::placeholder {
     } else if (act === 'del') {
       if (editingOrderId === orders[idx].id) editingOrderId = null;
       orders.splice(idx, 1);
-      writeJson(KEYS.orders, orders);
+      writeJson(KEYS.orders, orders); if (typeof saveCurrentDateBook === 'function') saveCurrentDateBook();
       render();
     } else if (act === 'up' && idx > 0) {
       [orders[idx-1], orders[idx]] = [orders[idx], orders[idx-1]];
-      writeJson(KEYS.orders, orders);
+      writeJson(KEYS.orders, orders); if (typeof saveCurrentDateBook === 'function') saveCurrentDateBook();
       render();
     } else if (act === 'down' && idx < orders.length - 1) {
       [orders[idx], orders[idx+1]] = [orders[idx+1], orders[idx]];
-      writeJson(KEYS.orders, orders);
+      writeJson(KEYS.orders, orders); if (typeof saveCurrentDateBook === 'function') saveCurrentDateBook();
       render();
     } else if (act === 'edit') {
       editingOrderId = editingOrderId === orders[idx].id ? null : orders[idx].id;
@@ -3706,7 +3974,7 @@ input::placeholder, textarea::placeholder {
       orders[idx].pay = $(`edPay_${idx}`).value.trim();
       orders[idx].memo = $(`edMemo_${idx}`).value.trim();
       editingOrderId = null;
-      writeJson(KEYS.orders, orders);
+      writeJson(KEYS.orders, orders); if (typeof saveCurrentDateBook === 'function') saveCurrentDateBook();
       render();
       showToast('주문 내용을 수정했어요.');
     }
@@ -3721,7 +3989,7 @@ input::placeholder, textarea::placeholder {
     const item = inp.dataset.storeItem;
     const val = Number(inp.value);
     storeQty[item] = Number.isFinite(val) && val > 0 ? val : 0;
-    writeJson(KEYS.store, storeQty);
+    writeJson(KEYS.store, storeQty); if (typeof saveCurrentDateBook === 'function') saveCurrentDateBook();
     // update summary totals without stealing focus
     const st = FEED_ITEMS.reduce((a, it) => a + (Number(storeQty[it]) || 0), 0);
     const tot = orders.reduce((a, o) => a + (Number(o.qty) || 0), 0) + st;
@@ -3733,14 +4001,14 @@ input::placeholder, textarea::placeholder {
   $('storeGrid').addEventListener('change', () => render());
   $('btnClearStore').addEventListener('click', () => {
     storeQty = {};
-    writeJson(KEYS.store, storeQty);
+    writeJson(KEYS.store, storeQty); if (typeof saveCurrentDateBook === 'function') saveCurrentDateBook();
     render();
     showToast('매장 발주 수량을 비웠어요.');
   });
   $('btnClearOrders').addEventListener('click', () => {
     if (!orders.length) return;
     orders = [];
-    writeJson(KEYS.orders, orders);
+    writeJson(KEYS.orders, orders); if (typeof saveCurrentDateBook === 'function') saveCurrentDateBook();
     render();
     showToast('현재 주문 리스트를 비웠어요.');
   });
