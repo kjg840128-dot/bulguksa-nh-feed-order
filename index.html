@@ -2629,18 +2629,21 @@ input::placeholder, textarea::placeholder {
     return new Promise((resolve) => {
       const table = document.querySelector('#faxSheet table.fx-matrix');
       if (!table) { resolve(null); return; }
-      // Exact ISO A4 Landscape (297 x 210 mm @ ~212dpi -> 2480 x 1754 px)
+
+      // Exact ISO A4 Landscape (297 x 210 mm -> 2480 x 1754 px)
       const W = 2480;
       const H = 1754;
-      const rows = Array.from(table.querySelectorAll('tr'));
       const colCount = 15;
-      const colW = [78, 128, 146, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 104, 650];
-      const padX = 68, padTop = 175, padBottom = 68;
+      // [상차, 주소, 성명, 사료 10종, 합계, 상세주소·연락처·비고]
+      const colW = [78, 122, 138, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 108, 666];
+      const padX = 56, padTop = 178, padBottom = 56;
       const availH = H - padTop - padBottom;
+      const rows = Array.from(table.querySelectorAll('tr'));
       const headRowsCount = rows.filter(r => r.closest('thead')).length || 2;
       const bodyRowsCount = Math.max(1, rows.length - headRowsCount);
-      const hdrH = Math.min(62, Math.max(44, Math.floor(availH * 0.11 / headRowsCount)));
-      const rowH = Math.min(82, Math.max(44, Math.floor((availH - hdrH * headRowsCount) / bodyRowsCount)));
+      const hdrH = Math.min(82, Math.max(66, Math.floor(availH * 0.14 / headRowsCount)));
+      const rowH = Math.min(86, Math.max(48, Math.floor((availH - hdrH * headRowsCount) / bodyRowsCount)));
+
       const canvas = document.createElement('canvas');
       canvas.width = W;
       canvas.height = H;
@@ -2652,35 +2655,75 @@ input::placeholder, textarea::placeholder {
       // Title header
       ctx.font = 'bold 62px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText((settings.sender || '불국사농협 배합사료 주문서') + ' (' + (settings.faxTo || '대구축협') + ')', W / 2, 68);
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText((settings.sender || '불국사농협 배합사료 주문서') + ' (' + (settings.faxTo || '대구축협') + ')', W / 2, 82);
       ctx.font = 'bold 34px sans-serif';
       ctx.textAlign = 'left';
       const now = new Date();
       const dStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
-      ctx.fillText('배송일: ' + formatKoDate(activeDate) + '   |   발송: ' + dStr, padX, 134);
+      ctx.fillText('배송일: ' + formatKoDate(activeDate) + '   |   발송: ' + dStr, padX, 142);
       ctx.textAlign = 'right';
-      ctx.fillText('Tel. ' + (settings.telNum || '053)380-3511~3513') + '   Fax. ' + (settings.faxNum || '053)383-4475'), W - padX, 134);
+      ctx.fillText('Tel. ' + (settings.telNum || '053)380-3511~3513') + '   Fax. ' + (settings.faxNum || '053)383-4475'), W - padX, 142);
 
-      // Draw actual DOM table rows onto canvas (monochrome fax crisp!)
-      let y = padTop;
       const totalTableW = colW.reduce((a, b) => a + b, 0);
       const scaleX = (W - padX * 2) / totalTableW;
       const cw = colW.map(w => w * scaleX);
+      const colX = [];
+      let accX = padX;
+      for (let i = 0; i < cw.length; i++) { colX.push(accX); accX += cw[i]; }
 
+      // Track occupied grid cells so rowspan="2" headers NEVER overlap row 2!
+      const occ = Array.from({ length: rows.length + 4 }, () => new Array(colCount).fill(false));
+      const rowY = [];
+      let curY = padTop;
       rows.forEach((tr) => {
         const isHead = tr.closest('thead') !== null;
         const isFoot = tr.closest('tfoot') !== null;
-        const h = isHead ? hdrH : (isFoot ? 56 : rowH);
+        rowY.push(curY);
+        curY += isHead ? hdrH : (isFoot ? Math.max(rowH, 62) : rowH);
+      });
+      rowY.push(curY);
+
+      // Clean 2-line wrap map for narrow feed header names
+      const HEADER_WRAP = {
+        '비육중송': ['비육', '중송'],
+        '큰소중기F': ['큰소', '중기F'],
+        '팔공2호': ['팔공', '2호'],
+        '팔공3호': ['팔공', '3호'],
+        '번식P': ['번식P'],
+        '2호': ['2호'],
+        '팔공슈퍼송아지': ['팔공슈퍼', '송아지'],
+        '도그세이브': ['도그', '세이브'],
+        '육계후기P': ['육계', '후기P'],
+        '산란중기M': ['산란', '중기M'],
+        '상세주소 · 연락처 · 비고': ['상세주소 · 연락처 · 비고']
+      };
+
+      rows.forEach((tr, ri) => {
+        const isHead = tr.closest('thead') !== null;
+        const isFoot = tr.closest('tfoot') !== null;
+        const y = rowY[ri];
         const cells = Array.from(tr.children);
-        let ci = 0, x = padX;
+        let ci = 0;
+
         cells.forEach(cell => {
-          const cs = Number(cell.getAttribute('colspan') || 1);
-          const rs = Number(cell.getAttribute('rowspan') || 1);
-          if (rs > 1 && isHead && y > padTop) { /* handled */ }
+          while (ci < colCount && occ[ri][ci]) ci++;
+          if (ci >= colCount) return;
+
+          const cs = Math.max(1, Number(cell.getAttribute('colspan') || 1));
+          const rs = Math.max(1, Number(cell.getAttribute('rowspan') || 1));
+          for (let rOff = 0; rOff < rs; rOff++) {
+            for (let cOff = 0; cOff < cs && ci + cOff < colCount; cOff++) {
+              occ[ri + rOff][ci + cOff] = true;
+            }
+          }
+
           let w = 0;
           for (let k = 0; k < cs && ci + k < cw.length; k++) w += cw[ci + k];
-          const ch = rs > 1 ? h * rs : h;
-          ctx.fillStyle = isHead ? '#ECECEC' : (isFoot ? '#F4F4F4' : '#FFFFFF');
+          const ch = (rowY[Math.min(ri + rs, rowY.length - 1)] || (y + rowH)) - y;
+          const x = colX[ci];
+
+          ctx.fillStyle = isHead ? '#E5E7EB' : (isFoot ? '#F3F4F6' : '#FFFFFF');
           ctx.fillRect(x, y, w, ch);
           ctx.strokeStyle = '#000000';
           ctx.lineWidth = (isHead || isFoot) ? 3 : 2;
@@ -2689,19 +2732,32 @@ input::placeholder, textarea::placeholder {
           const txt = (cell.textContent || '').replace(/\s+/g, ' ').trim();
           if (txt) {
             ctx.fillStyle = '#000000';
-            ctx.font = (isHead || isFoot) ? 'bold 31px sans-serif' : 'bold 33px sans-serif';
-            const align = (ci === colCount - 1 && !isHead) ? 'left' : 'center';
-            ctx.textAlign = align;
             ctx.textBaseline = 'middle';
-            const tx = align === 'left' ? x + 12 : x + w / 2;
-            const maxChars = Math.max(4, Math.floor((w - 14) / 14));
-            const shown = txt.length > maxChars ? txt.slice(0, maxChars - 1) + '…' : txt;
-            ctx.fillText(shown, tx, y + ch / 2);
+            if (isHead) {
+              const lines = HEADER_WRAP[txt] || [txt];
+              ctx.textAlign = 'center';
+              ctx.font = lines.length > 1 ? 'bold 25px sans-serif' : (txt.length >= 6 ? 'bold 27px sans-serif' : 'bold 31px sans-serif');
+              if (lines.length === 1) {
+                ctx.fillText(lines[0], x + w / 2, y + ch / 2, w - 10);
+              } else {
+                const gap = 28;
+                const startY = y + ch / 2 - ((lines.length - 1) * gap) / 2;
+                lines.forEach((ln, li) => ctx.fillText(ln, x + w / 2, startY + li * gap, w - 8));
+              }
+            } else {
+              const isDetailCol = (ci === colCount - 1);
+              ctx.textAlign = isDetailCol ? 'left' : 'center';
+              const tx = isDetailCol ? x + 12 : x + w / 2;
+              if (isDetailCol) {
+                ctx.font = txt.length > 26 ? 'bold 25px sans-serif' : 'bold 29px sans-serif';
+              } else {
+                ctx.font = isFoot ? 'bold 34px sans-serif' : 'bold 34px sans-serif';
+              }
+              ctx.fillText(txt, tx, y + ch / 2, w - 14);
+            }
           }
-          x += w;
           ci += cs;
         });
-        y += h;
       });
 
       canvas.toBlob(blob => resolve(blob), 'image/png');
