@@ -1671,6 +1671,12 @@ input::placeholder, textarea::placeholder {
   font-size: 16px;
 }
 
+
+/* ===== Bigger Crisp Fax Sheet Readability ===== */
+.fx-matrix th, .fx-matrix td { font-size: 13.5px !important; }
+.fx-matrix td.num { font-size: 14.5px !important; font-weight: 800 !important; }
+.fx-matrix tr.total-row td, .fx-matrix tr.store-row td { font-size: 14.5px !important; font-weight: 800 !important; }
+
 </style>
 <meta name="theme-color" content="#16a34a">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
@@ -2288,8 +2294,8 @@ input::placeholder, textarea::placeholder {
     sender: '불국사농협 배합사료 주문서',
     cap: 190,
     warehouse: '불국사농협 자재센터 (경주시 산업로 3019)',
-    whLat: 35.7885,
-    whLng: 129.3135
+    whLat: 35.775298,
+    whLng: 129.299084
   };
 
   const SAMPLE_FARMERS = [];
@@ -2376,10 +2382,10 @@ input::placeholder, textarea::placeholder {
       ctx.fillStyle = '#000000';
 
       // Title header
-      ctx.font = 'bold 52px sans-serif';
+      ctx.font = 'bold 62px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText((settings.sender || '불국사농협 배합사료 주문서') + ' (' + (settings.faxTo || '대구축협') + ')', W / 2, 68);
-      ctx.font = '28px sans-serif';
+      ctx.font = 'bold 34px sans-serif';
       ctx.textAlign = 'left';
       const now = new Date();
       const dStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
@@ -2409,13 +2415,13 @@ input::placeholder, textarea::placeholder {
           ctx.fillStyle = isHead ? '#ECECEC' : (isFoot ? '#F4F4F4' : '#FFFFFF');
           ctx.fillRect(x, y, w, ch);
           ctx.strokeStyle = '#000000';
-          ctx.lineWidth = (isHead || isFoot) ? 2 : 1.5;
+          ctx.lineWidth = (isHead || isFoot) ? 3 : 2;
           ctx.strokeRect(x, y, w, ch);
 
           const txt = (cell.textContent || '').replace(/\s+/g, ' ').trim();
           if (txt) {
             ctx.fillStyle = '#000000';
-            ctx.font = (isHead || isFoot) ? 'bold 21px sans-serif' : '20px sans-serif';
+            ctx.font = (isHead || isFoot) ? 'bold 31px sans-serif' : 'bold 33px sans-serif';
             const align = (ci === colCount - 1 && !isHead) ? 'left' : 'center';
             ctx.textAlign = align;
             ctx.textBaseline = 'middle';
@@ -2659,8 +2665,8 @@ input::placeholder, textarea::placeholder {
 
     // Include 자재센터(매장, 산업로 3019) as a real stop in the route!
     if (storeTotalNow > 0) {
-      const whLat = validCoord(settings.whLat) ? settings.whLat : 35.7885;
-      const whLng = validCoord(settings.whLng) ? settings.whLng : 129.3135;
+      const whLat = validCoord(settings.whLat) ? settings.whLat : 35.775298;
+      const whLng = validCoord(settings.whLng) ? settings.whLng : 129.299084;
       zoneClusters.set('__STORE__', {
         zone: '자재센터(매장)',
         isStore: true,
@@ -2850,8 +2856,8 @@ input::placeholder, textarea::placeholder {
 
       const unifiedGroups = farmGroups.slice();
       if (storeTotalList > 0) {
-        const whLat = validCoord(settings.whLat) ? settings.whLat : 35.7885;
-        const whLng = validCoord(settings.whLng) ? settings.whLng : 129.3135;
+        const whLat = validCoord(settings.whLat) ? settings.whLat : 35.775298;
+        const whLng = validCoord(settings.whLng) ? settings.whLng : 129.299084;
         const insIdx = (storeRoutePos !== null && Number.isFinite(storeRoutePos))
           ? Math.min(unifiedGroups.length, Math.max(0, storeRoutePos))
           : unifiedGroups.length;
@@ -3079,7 +3085,7 @@ input::placeholder, textarea::placeholder {
               <span>🟢 1번 첫 하차</span>
               <span>🔵 자재센터(매장)</span>
               <span>🟣 일반 농가</span>
-              <span>· 좌표 기준 상대 위치</span>
+              <span>· Kakao Map 실측 좌표 기준</span>
             </div>`;
           rmBox.classList.remove('hidden');
           // Render live interactive OpenStreetMap using Leaflet (zero API key, 100% free!)
