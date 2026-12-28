@@ -1126,6 +1126,10 @@ input::placeholder, textarea::placeholder {
 
     <div class="card" style="margin-top:14px;">
       <h2 class="card-title">등록된 농가 (<span id="farmerCount">0</span>곳)</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+        <button id="btnSortDPlus" class="chip active" type="button">D+ 내림차순 (오래된 순)</button>
+        <button id="btnSortName" class="chip" type="button">가나다순</button>
+      </div>
       <div id="farmerList" class="order-list"></div>
     </div>
   </section>
@@ -1177,9 +1181,34 @@ input::placeholder, textarea::placeholder {
   let farmers = readJson(KEYS.farmers, null);
   let orders = readJson(KEYS.orders, null);
   let storeQty = readJson(KEYS.store, {});
-  storeRoutePos = localStorage.getItem('bnh_feed_store_pos_v1') !== '' && localStorage.getItem('bnh_feed_store_pos_v1') !== null
+  let storeRoutePos = localStorage.getItem('bnh_feed_store_pos_v1') !== '' && localStorage.getItem('bnh_feed_store_pos_v1') !== null
     ? Number(localStorage.getItem('bnh_feed_store_pos_v1')) : null;
-  lastRouteSummary = localStorage.getItem('bnh_feed_route_summary_v1') || '';
+  let lastRouteSummary = localStorage.getItem('bnh_feed_route_summary_v1') || '';
+  let farmerSortMode = 'dplus_desc'; // 'dplus_desc' | 'name_asc'
+  function todayIso() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function daysSince(dateStr) {
+    if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const then = new Date(y, m - 1, d);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((today - then) / 86400000);
+  }
+  function fmtDPlus(days) {
+    if (days === null || !Number.isFinite(days)) return '주문 기록 없음';
+    if (days === 0) return 'D+0 (오늘)';
+    if (days > 0) return 'D+' + days + '일';
+    return 'D-' + Math.abs(days) + '일 (예정)';
+  }
+  function dPlusStyle(days) {
+    if (days === null) return 'background:var(--bg);color:var(--muted);border:1px solid var(--border);';
+    if (days >= 30) return 'background:rgba(220,38,38,0.12);color:#dc2626;border:1px solid rgba(220,38,38,0.3);';
+    if (days >= 14) return 'background:rgba(217,119,6,0.12);color:#b45309;border:1px solid rgba(217,119,6,0.3);';
+    return 'background:rgba(22,163,74,0.12);color:#15803d;border:1px solid rgba(22,163,74,0.3);';
+  }
   let settings = Object.assign({}, DEFAULT_SETTINGS, readJson(KEYS.settings, {}));
   let isSample = localStorage.getItem(KEYS.isSample);
   if (farmers === null) {
@@ -1297,8 +1326,6 @@ input::placeholder, textarea::placeholder {
     '평동': 1, '조양': 2, '하동': 3, '구정동': 4, '자재센터': 4,
     '마동': 5, '시래': 6, '시동': 7, '방어': 8, '신계': 9, '외동': 10
   };
-  let storeRoutePos = null; // null = auto, or integer index in combined drop order
-  let lastRouteSummary = '';
 
   function tsp2Opt(stops) {
     if (stops.length <= 2) return stops;
@@ -1829,21 +1856,38 @@ input::placeholder, textarea::placeholder {
       $('ovAllList').innerHTML = ovRows;
     }
 
-    // Farmer list
+    // Farmer list (default: D+ 내림차순 — oldest order first!)
     $('farmerCount').textContent = farmers.length;
     const fList = $('farmerList');
+    const bdp = $('btnSortDPlus'), bnm = $('btnSortName');
+    if (bdp) bdp.classList.toggle('active', farmerSortMode === 'dplus_desc');
+    if (bnm) bnm.classList.toggle('active', farmerSortMode === 'name_asc');
     if (farmers.length === 0) {
       fList.innerHTML = '<div class="empty">등록된 농가가 없어요. 위에서 추가하거나 CSV를 붙여넣어 주세요.</div>';
     } else {
-      fList.innerHTML = farmers.map((f, idx) => `
+      const sorted = farmers.map((f, idx) => ({ f, idx, days: daysSince(f.lastOrderDate) }));
+      if (farmerSortMode === 'dplus_desc') {
+        sorted.sort((a, b) => {
+          const av = a.days === null ? -999999 : a.days;
+          const bv = b.days === null ? -999999 : b.days;
+          if (bv !== av) return bv - av;
+          return (a.f.name || '').localeCompare(b.f.name || '', 'ko');
+        });
+      } else {
+        sorted.sort((a, b) => (a.f.name || '').localeCompare(b.f.name || '', 'ko'));
+      }
+      fList.innerHTML = sorted.map(({ f, idx, days }) => `
         <div class="order-item">
           <div class="order-head">
             <span class="order-name">${esc(f.name)}</span>
-            <span class="order-sub">${[f.zone, f.pay].filter(Boolean).map(esc).join(' · ')}</span>
+            <span style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;${dPlusStyle(days)}">${f.lastOrderDate ? `${esc(f.lastOrderDate)} · ` : ''}${fmtDPlus(days)}</span>
           </div>
+          <div class="order-sub">${[f.zone, f.pay].filter(Boolean).map(esc).join(' · ') || ''}</div>
           <div class="order-sub">${esc(f.addr || '주소 미입력')}${f.phone ? ` · ${esc(f.phone)}` : ''}</div>
           <div class="order-sub">${f.defaultItem ? `기본: ${esc(f.defaultItem)}` : ''}${validCoord(f.lat) && validCoord(f.lng) ? ` · 좌표 ${f.lat.toFixed(4)}, ${f.lng.toFixed(4)}` : ''}${f.memo ? ` · ${esc(f.memo)}` : ''}</div>
-          <div class="order-actions" style="justify-content:flex-end;">
+          <div class="order-actions" style="justify-content:flex-end;flex-wrap:wrap;gap:6px;">
+            <input type="date" data-fdate="${idx}" value="${esc(f.lastOrderDate || '')}" aria-label="최근 배송일" style="font-size:12px;padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);">
+            <button class="btn small" type="button" data-fact="markToday" data-idx="${idx}">오늘 배송</button>
             <button class="btn small" type="button" data-fact="fill" data-idx="${idx}">주문에 넣기</button>
             <button class="btn small danger" type="button" data-fact="del" data-idx="${idx}">삭제</button>
           </div>
@@ -1984,6 +2028,12 @@ input::placeholder, textarea::placeholder {
     writeJson(KEYS.orders, orders);
     resetOrderForm();
     render();
+    // Auto-update farmer's lastOrderDate to today
+    const fmMatch = farmers.find(fm => fm.name === name);
+    if (fmMatch) {
+      fmMatch.lastOrderDate = todayIso();
+      writeJson(KEYS.farmers, farmers);
+    }
     showToast(`${name} ${itemsToAdd.length}종(총 ${totalAdded}포) 추가됐어요.`);
   });
 
@@ -2010,7 +2060,12 @@ input::placeholder, textarea::placeholder {
     if (!btn) return;
     const idx = Number(btn.dataset.idx);
     const act = btn.dataset.act;
-    if (act === 'del') {
+    if (act === 'markToday') {
+      farmers[idx].lastOrderDate = todayIso();
+      writeJson(KEYS.farmers, farmers);
+      render();
+      showToast(`${farmers[idx].name} 오늘 배송(D+0)으로 기록했어요.`);
+    } else if (act === 'del') {
       if (editingOrderId === orders[idx].id) editingOrderId = null;
       orders.splice(idx, 1);
       writeJson(KEYS.orders, orders);
@@ -2125,8 +2180,8 @@ input::placeholder, textarea::placeholder {
   });
 
   $('btnExportAddrCsv').addEventListener('click', () => {
-    const rows = [['이름', '주소', '연락처', '구역', '위도', '경도', '기본품목', '비고', '결제구분']];
-    farmers.forEach(f => rows.push([f.name, f.addr, f.phone, f.zone, f.lat ?? '', f.lng ?? '', f.defaultItem, f.memo, f.pay || '']));
+    const rows = [['이름', '주소', '연락처', '구역', '위도', '경도', '기본품목', '비고', '결제구분', '최근주문일']];
+    farmers.forEach(f => rows.push([f.name, f.addr, f.phone, f.zone, f.lat ?? '', f.lng ?? '', f.defaultItem, f.memo, f.pay || '', f.lastOrderDate || '']));
     downloadCsv('불국사농협_농가주소록.csv', rows);
   });
 
@@ -2157,6 +2212,18 @@ input::placeholder, textarea::placeholder {
     showToast(`${name} 주소록에 저장했어요.`);
   });
 
+  if ($('btnSortDPlus')) $('btnSortDPlus').addEventListener('click', () => { farmerSortMode = 'dplus_desc'; render(); });
+  if ($('btnSortName')) $('btnSortName').addEventListener('click', () => { farmerSortMode = 'name_asc'; render(); });
+  $('farmerList').addEventListener('change', e => {
+    const inp = e.target.closest('[data-fdate]');
+    if (!inp) return;
+    const idx = Number(inp.dataset.fdate);
+    if (!farmers[idx]) return;
+    farmers[idx].lastOrderDate = inp.value || '';
+    writeJson(KEYS.farmers, farmers);
+    render();
+    showToast(`${farmers[idx].name} 최근 주문일 저장했어요.`);
+  });
   $('farmerList').addEventListener('click', e => {
     const btn = e.target.closest('[data-fact]');
     if (!btn) return;
@@ -2212,7 +2279,8 @@ input::placeholder, textarea::placeholder {
         lng: Number.isFinite(lng) ? lng : null,
         defaultItem: cols[6] || '',
         memo: cols[7] || '',
-        pay: cols[8] || ''
+        pay: cols[8] || '',
+        lastOrderDate: cols[9] || ''
       };
       const ex = farmers.findIndex(f => f.name === rec.name);
       if (ex >= 0) farmers[ex] = Object.assign(farmers[ex], rec, { id: farmers[ex].id });
