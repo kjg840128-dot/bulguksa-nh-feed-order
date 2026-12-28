@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>불국사농협 사료 발주·하차 동선기</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F3F4F6;
+  --text: #111214;
+  --quiet: #6B7078;
+  --faint: #9AA0A8;
+  --key: #000000;
+  --on-key: #FFFFFF;
+  --ok: #15803D;
+  --ok-bg: #EAF6EE;
+  --warn: #B45309;
+  --warn-bg: #FEF3C7;
+  --danger: #B91C1C;
+  --danger-bg: #FEE2E2;
+  --radius-card: 20px;
+  --radius-part: 12px;
+  --shadow-sheet: 0 8px 28px rgb(0 0 0 / .14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .07);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --ok: #4ADE80;
+    --ok-bg: rgb(74 222 128 / .14);
+    --warn: #FBBF24;
+    --warn-bg: rgb(251 191 36 / .14);
+    --danger: #F87171;
+    --danger-bg: rgb(248 113 113 / .14);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+.wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px 14px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 2px 0;
+}
+.header h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.header .sub {
+  font-size: 12.5px;
+  color: var(--quiet);
+  margin-top: 2px;
+}
+.sample-banner {
+  background: var(--warn-bg);
+  color: var(--warn);
+  padding: 10px 14px;
+  border-radius: var(--radius-part);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sample-banner button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  border: none;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  background: var(--card);
+  padding: 6px;
+  border-radius: 999px;
+}
+.tab-btn {
+  flex: 1;
+  min-height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--quiet);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+.tab-btn.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.tab-btn:active, .btn:active, .icon-btn:active, .chip:active {
+  transform: scale(.97);
+}
+.card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.card-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.hero-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.big-num {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.big-num .unit {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--quiet);
+  margin-left: 4px;
+}
+.state-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--fill);
+  color: var(--quiet);
+}
+.state-tag.ok { background: var(--ok-bg); color: var(--ok); }
+.state-tag.warn { background: var(--warn-bg); color: var(--warn); }
+.state-tag.danger { background: var(--danger-bg); color: var(--danger); }
+.progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--key);
+  transition: width 180ms ease-out;
+}
+.meta-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+.stat-fill {
+  background: var(--fill);
+  border-radius: var(--radius-part);
+  padding: 10px 12px;
+}
+.stat-fill .label {
+  font-size: 12px;
+  color: var(--quiet);
+}
+.stat-fill .val {
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+.field label {
+  font-size: 12.5px;
+  color: var(--quiet);
+  font-weight: 600;
+}
+input, select, textarea {
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  border: none;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  padding: 10px 12px;
+  outline: none;
+}
+textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+input:focus, select:focus, textarea:focus {
+  box-shadow: 0 0 0 2px var(--key);
+}
+input::placeholder, textarea::placeholder {
+  color: var(--faint);
+}
+.ac-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  background: var(--card);
+  border-radius: var(--radius-part);
+  box-shadow: var(--shadow-sheet);
+  z-index: 30;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 6px;
+  display: none;
+}
+.ac-list.open { display: block; }
+.ac-item {
+  width: 100%;
+  text-align: left;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ac-item:hover, .ac-item:focus {
+  background: var(--fill);
+}
+.ac-item .name { font-weight: 700; font-size: 14px; }
+.ac-item .addr { font-size: 12px; color: var(--quiet); }
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chip.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btn {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+.btn.primary {
+  background: var(--key);
+  color: var(--on-key);
+}
+.btn.danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.btn.small {
+  min-height: 38px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+}
+.icon-btn {
+  min-width: 38px;
+  min-height: 38px;
+  border: none;
+  border-radius: 10px;
+  background: var(--fill);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+}
+.h-scroll {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+}
+.h-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  color: var(--text);
+}
+.h-table th, .h-table td {
+  padding: 8px 6px;
+  text-align: center;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--fill);
+}
+.h-table thead th {
+  background: var(--fill);
+  font-weight: 700;
+  font-size: 12px;
+}
+.h-table tr.h-total td {
+  background: var(--fill);
+  font-weight: 800;
+  font-size: 13px;
+  border-bottom: none;
+}
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.order-item {
+  background: var(--fill);
+  border-radius: var(--radius-part);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.order-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.seq-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.seq-badge {
+  min-height: 26px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--key);
+  color: var(--on-key);
+  font-size: 12px;
+  font-weight: 700;
+}
+.load-badge {
+  min-height: 26px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 600;
+}
+.order-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+.order-sub {
+  font-size: 12.5px;
+  color: var(--quiet);
+}
+.order-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.empty {
+  padding: 20px 12px;
+  text-align: center;
+  color: var(--quiet);
+  font-size: 13.5px;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(16px);
+  background: var(--key);
+  color: var(--on-key);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+  z-index: 60;
+  max-width: 92vw;
+  text-align: center;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.hidden { display: none !important; }
+
+/* Fax preview sheet */
+.fax-sheet {
+  background: #FFFFFF;
+  color: #111214;
+  border-radius: 12px;
+  padding: 20px;
+  overflow-x: auto;
+}
+.fax-sheet h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+.fax-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 16px;
+  font-size: 12.5px;
+  margin: 12px 0;
+  padding: 10px;
+  background: #F3F4F6;
+  border-radius: 8px;
+}
+.fax-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin-top: 8px;
+}
+.fax-table th, .fax-table td {
+  border: 1px solid #111214;
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.fax-table th {
+  background: #F3F4F6;
+  font-weight: 700;
+  text-align: center;
+}
+.fax-table td.num { text-align: right; white-space: nowrap; }
+.fax-table td.ctr { text-align: center; white-space: nowrap; }
+.fax-foot {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #374151;
+}
+.note-box {
+  background: var(--fill);
+  border-radius: var(--radius-part);
+  padding: 12px;
+  font-size: 12.5px;
+  color: var(--quiet);
+  line-height: 1.5;
+}
+.note-box strong { color: var(--text); }
+.file-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+@page { size: A4 landscape; margin: 8mm; }
+@media print {
+  body { background: #FFFFFF !important; color: #000000 !important; padding: 0 !important; }
+  .no-print { display: none !important; }
+  .wrap { max-width: none; padding: 0; margin: 0; }
+  .card { padding: 0; border-radius: 0; background: #FFFFFF !important; box-shadow: none !important; }
+  .fax-sheet { padding: 0; border-radius: 0; overflow: visible !important; }
+  .fax-scroll-inner, .fx-matrix { min-width: 0 !important; width: 100% !important; }
+  .fx-matrix th, .fx-matrix td { font-size: 11px !important; padding: 5px 3px !important; }
+  #tab-fax { display: block !important; }
+  #tab-orders, #tab-overview, #tab-address { display: none !important; }
+}
+.fx-top-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.fx-date-box {
+  text-align: center;
+  min-width: 150px;
+}
+.fx-date-box .dt-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  margin-bottom: 4px;
+}
+.fx-date-box .dt-val {
+  font-size: 14px;
+  font-weight: 700;
+  border-bottom: 1.5px solid #111214;
+  padding: 2px 8px;
+}
+.fx-main-title {
+  flex: 1;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  padding-bottom: 4px;
+}
+.fax-scroll-inner {
+  min-width: 960px;
+}
+.fax-swipe-hint {
+  font-size: 12px;
+  color: var(--quiet);
+  text-align: right;
+  margin-bottom: 6px;
+}
+.fx-matrix {
+  width: 100%;
+  min-width: 960px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  color: #111214;
+  table-layout: fixed;
+}
+.fx-matrix th, .fx-matrix td {
+  border: 1px solid #111214;
+  padding: 6px 4px;
+  text-align: center;
+  vertical-align: middle;
+  word-break: keep-all;
+  line-height: 1.25;
+}
+.fx-matrix thead th {
+  background: #F3F4F6;
+  font-weight: 800;
+  font-size: 11.5px;
+}
+.fx-matrix td.num {
+  font-weight: 700;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.fx-matrix td.nowrap {
+  white-space: nowrap;
+}
+.fx-matrix td.addr-detail {
+  text-align: left;
+  font-size: 10.5px;
+  padding: 4px 6px;
+  line-height: 1.3;
+  color: #1F2937;
+}
+.fx-matrix tr.store-row td {
+  background: #F9FAFB;
+  font-weight: 700;
+}
+.fx-matrix tr.total-row td {
+  background: #ECEEF1;
+  font-weight: 800;
+  font-size: 13px;
+}
+.fx-matrix td.empty-row {
+  height: 30px;
+}
+.fx-bottom-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 20px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #111214;
+}
+.store-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+.store-input-item {
+  background: var(--fill);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.store-input-item label {
+  font-size: 11.5px;
+  color: var(--quiet);
+  font-weight: 700;
+}
+.store-input-item input {
+  min-height: 36px;
+  background: var(--card);
+  padding: 4px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* Distinct soft tints per farmer (light & dark mode) */
+.tint-0 { background: #EEF2FF; }
+.tint-1 { background: #ECFDF5; }
+.tint-2 { background: #FEF3C7; }
+.tint-3 { background: #FCE7F3; }
+.tint-4 { background: #E0F2FE; }
+.tint-5 { background: #F3E8FF; }
+@media (prefers-color-scheme: dark) {
+  .tint-0 { background: rgb(99 102 241 / .22); }
+  .tint-1 { background: rgb(16 185 129 / .20); }
+  .tint-2 { background: rgb(245 158 11 / .20); }
+  .tint-3 { background: rgb(236 72 153 / .20); }
+  .tint-4 { background: rgb(14 165 233 / .22); }
+  .tint-5 { background: rgb(168 85 247 / .22); }
+}
+
+/* Readable 2-col categorized 10-feed grid */
+.feed-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.feed-cat-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--quiet);
+  margin-bottom: 4px;
+}
+.feed-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.feed-btn {
+  min-height: 46px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 120ms ease-out;
+}
+.feed-btn:active { transform: scale(.97); }
+.feed-btn.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.inline-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--card);
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header no-print">
+    <div style="min-width:0;">
+      <h1>불국사농협 사료 발주·하차 동선기</h1>
+      <div class="sub">이름 입력 시 주소 자동입력 · 190포 한 차 합산 · 하차 순서 정렬 · 팩스 발주서</div>
+    </div>
+    <button id="btnTopFax" class="btn primary small" type="button" style="white-space:nowrap;flex-shrink:0;">발주서 보기</button>
+  </header>
+
+  <div id="sampleBanner" class="sample-banner no-print">
+    <span><strong>불국사농협 대구사료 이용자 47명</strong>이 반영돼 있어요(명단 42 + 결제표 단독 5). 주소록의 위·경도는 구역 중심 기준이며 실제 주소로 수정 가능해요.</span>
+    <button type="button" id="btnClearSample">안내 닫기</button>
+  </div>
+
+  <nav class="tabs no-print" role="tablist">
+    <button class="tab-btn active" data-tab="orders" type="button">주문·하차동선</button>
+    <button class="tab-btn" data-tab="overview" type="button">전체 현황</button>
+    <button class="tab-btn" data-tab="fax" type="button">팩스 발주서</button>
+    <button class="tab-btn" data-tab="address" type="button">농가 주소록</button>
+  </nav>
+
+  <!-- TAB 1: ORDERS -->
+  <section id="tab-orders">
+    <div class="card">
+      <div class="hero-top">
+        <div>
+          <div style="font-size:12.5px;color:var(--quiet);font-weight:600;">현재 누적 발주 수량</div>
+          <div class="big-num"><span id="totalQty">0</span><span class="unit">/ <span id="capLabel">190</span>포</span></div>
+        </div>
+        <span id="truckBadge" class="state-tag">모으는 중</span>
+      </div>
+      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      <div class="meta-row">
+        <div class="stat-fill">
+          <div class="label">한 차 기준 잔여</div>
+          <div class="val" id="remainText">190포 남음</div>
+        </div>
+        <div class="stat-fill">
+          <div class="label">출발지(자재창고)</div>
+          <div class="val" id="warehouseText">불국사농협 자재센터 (경주시 산업로 3019)</div>
+        </div>
+        <div class="stat-fill">
+          <div class="label">지정 팩스번호</div>
+          <div class="val" id="faxNumText">미설정 (설정 탭에서 입력)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h2 class="card-title">주문 추가</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="oName">농가 이름 (입력하면 주소 자동완성)</label>
+          <input id="oName" type="text" placeholder="예: 김민수" autocomplete="off">
+          <div id="acList" class="ac-list"></div>
+        </div>
+        <div class="field">
+          <label for="oPhone">연락처</label>
+          <input id="oPhone" type="tel" placeholder="자동 입력 또는 직접 입력">
+        </div>
+      </div>
+      <div class="field">
+        <label for="oAddr">배송 주소</label>
+        <input id="oAddr" type="text" placeholder="농가 이름 선택 시 자동 입력">
+        <div id="addrPickBox" class="chip-row hidden"></div>
+      </div>
+      <div class="field">
+        <label for="oItem">사료 품목 (10종)</label>
+        <input id="oItem" type="text" placeholder="아래 버튼 선택 또는 직접 입력">
+        <div class="feed-picker" id="quickItems">
+          <div>
+            <div class="feed-cat-label">연합 (4종)</div>
+            <div class="feed-grid">
+              <button class="feed-btn chip" type="button" data-item="비육중송F">비육중송F</button>
+              <button class="feed-btn chip" type="button" data-item="큰소중기F">큰소중기F</button>
+              <button class="feed-btn chip" type="button" data-item="팔공2호">팔공2호</button>
+              <button class="feed-btn chip" type="button" data-item="팔공3호">팔공3호</button>
+            </div>
+          </div>
+          <div>
+            <div class="feed-cat-label">참한우 (2종)</div>
+            <div class="feed-grid">
+              <button class="feed-btn chip" type="button" data-item="참한우번식P">참한우번식P</button>
+              <button class="feed-btn chip" type="button" data-item="참한우2호">참한우2호</button>
+            </div>
+          </div>
+          <div>
+            <div class="feed-cat-label">기타 (4종)</div>
+            <div class="feed-grid">
+              <button class="feed-btn chip" type="button" data-item="팔공슈퍼송아지P">팔공슈퍼송아지P</button>
+              <button class="feed-btn chip" type="button" data-item="도그세이브">도그세이브</button>
+              <button class="feed-btn chip" type="button" data-item="육계후기P">육계후기P</button>
+              <button class="feed-btn chip" type="button" data-item="산란중기M">산란중기M</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="oQty">수량 (포/개)</label>
+          <input id="oQty" type="number" min="1" step="1" placeholder="예: 40">
+        </div>
+        <div class="field">
+          <label for="oZone">동선 구역 (선택)</label>
+          <input id="oZone" type="text" placeholder="예: 마동 / 진현 / 시래 / 외동">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btnQueueItem" class="btn small" type="button">+ 이 농가에 품목 하나 더 담기</button>
+      </div>
+      <div id="pendingItemsBox" class="chip-row hidden"></div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="oPay">대금결제 구분</label>
+          <input id="oPay" type="text" placeholder="예: 신용카드 / 외상 / 선수금">
+        </div>
+        <div class="field">
+          <label for="oMemo">비고 (진입 주의사항 등)</label>
+          <input id="oMemo" type="text" placeholder="예: 우사 뒤편 하차">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btnAddOrder" class="btn primary" type="button" style="flex:1;">주문 추가</button>
+        <button id="btnResetOrderForm" class="btn" type="button">초기화</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <h2 class="card-title">하차 순서 리스트 (<span id="orderCount">0</span>건)</h2>
+        <div class="btn-row">
+          <button id="btnAutoRoute" class="btn small primary" type="button">동선 자동 정렬</button>
+          <button id="btnToFax" class="btn small" type="button">발주서 보기</button>
+          <button id="btnClearOrders" class="btn small danger" type="button">전체 비우기</button>
+        </div>
+      </div>
+      <div class="note-box" id="routeHint">
+        좌표(위도·경도)가 있는 농가는 <strong>자재센터(산업로 3019) 포함 최적 최단거리(최근접 이웃)</strong>로 자동 정렬되고, 없는 농가는 <strong>구역 순서</strong>로 뒤에 배치됩니다. 현장 사정에 맞게 위·아래 버튼으로 바로 바꿀 수 있어요.
+      </div>
+      <div id="orderList" class="order-list"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <h2 class="card-title">매장 발주 수량 (<span id="storeSumLabel">0</span>포)</h2>
+        <button id="btnClearStore" class="btn small danger" type="button">매장 비우기</button>
+      </div>
+      <div class="store-grid" id="storeGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 1.5: OVERVIEW -->
+  <section id="tab-overview" class="hidden">
+    <div class="card">
+      <h2 class="card-title">현재 전체 주문 현황</h2>
+      <div class="meta-row">
+        <div class="stat-fill">
+          <div class="label">총 발주 수량 (매장 포함)</div>
+          <div class="val" id="ovTotal">0포</div>
+        </div>
+        <div class="stat-fill">
+          <div class="label">농가 주문 건수 / 배송지</div>
+          <div class="val" id="ovStops">0건 / 0곳</div>
+        </div>
+        <div class="stat-fill">
+          <div class="label">매장 발주분</div>
+          <div class="val" id="ovStore">0포</div>
+        </div>
+        <div class="stat-fill">
+          <div class="label">한 차(190포) 상태</div>
+          <div class="val" id="ovCapState">190포 남음</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;min-width:0;">
+      <h2 class="card-title">주문서 합계 (가로보기 · 10종)</h2>
+      <div class="h-scroll">
+        <table class="h-table" id="ovItemsTable"></table>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:14px;">
+      <div class="card">
+        <h2 class="card-title">구역별 주문 합계</h2>
+        <div id="ovZones" class="order-list"></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">결제구분별 합계</h2>
+        <div id="ovPays" class="order-list"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h2 class="card-title">상차 번호별 전체 목록</h2>
+      <div id="ovAllList" class="order-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: FAX -->
+  <section id="tab-fax" class="hidden">
+    <div class="card no-print">
+      <h2 class="card-title">팩스 발주 설정</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="sFaxTo">수신처</label>
+          <input id="sFaxTo" type="text" placeholder="예: 농협사료 경주/경북공장">
+        </div>
+        <div class="field">
+          <label for="sFaxNum">지정 팩스번호</label>
+          <input id="sFaxNum" type="tel" placeholder="예: 054-000-0000">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="sSender">발신처 / 담당자</label>
+          <input id="sSender" type="text" placeholder="예: 불국사농협 구매·사료계">
+        </div>
+        <div class="field">
+          <label for="sCap">한 차 기준 수량 (포/개)</label>
+          <input id="sCap" type="number" min="1" step="1" placeholder="190">
+        </div>
+      </div>
+      <div class="field">
+        <label for="sWarehouse">출발지 자재창고 이름/주소</label>
+        <input id="sWarehouse" type="text" placeholder="예: 불국사농협 자재센터 (경주시 산업로 3019)">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="sWhLat">창고 위도 (선택, 동선 계산용)</label>
+          <input id="sWhLat" type="number" step="0.00001" placeholder="예: 35.7905">
+        </div>
+        <div class="field">
+          <label for="sWhLng">창고 경도 (선택, 동선 계산용)</label>
+          <input id="sWhLng" type="number" step="0.00001" placeholder="예: 129.3168">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btnSaveSettings" class="btn primary" type="button">설정 저장</button>
+        <button id="btnFaxAction" class="btn primary" type="button">팩스 발주서 인쇄 / PDF 저장</button>
+        <button id="btnExportOrderCsv" class="btn" type="button">발주서 CSV 저장</button>
+      </div>
+      <div class="note-box">
+        <strong>자동 팩스 발송 안내</strong> · 웹사이트 자체만으로는 전화선 팩스를 무료로 직접 보낼 수 없어요. 지금은 버튼 한 번으로 <strong>A4 팩스용 PDF/인쇄 창</strong>을 열어 모바일팩스·PC팩스로 바로 보내게 해 두었어요(지정 팩스번호는 길게 눌러 복사). 추후 <strong>팝빌·바로빌 같은 팩스 API 계정</strong>을 연결하면 진짜 버튼 한 번 자동 발송으로 확장할 수 있어요.
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="fax-swipe-hint no-print">↔ 휴대폰에서는 표를 좌우로 밀어서 보세요 · 인쇄/PDF는 A4 가로로 출력됩니다</div>
+      <div class="fax-sheet" id="faxSheet">
+        <div class="fax-scroll-inner">
+        <div class="fx-top-bar">
+          <div class="fx-date-box">
+            <div class="dt-title">주 문 일 자</div>
+            <div class="dt-val" id="fxDate">-</div>
+          </div>
+          <div class="fx-main-title" id="fxTitle">불국사농협 배합사료 주문서 (대구축협)</div>
+        </div>
+        <table class="fx-matrix">
+          <colgroup>
+            <col style="width:4.5%">
+            <col style="width:6.0%">
+            <col style="width:7.5%">
+            <col style="width:5.6%">
+            <col style="width:5.6%">
+            <col style="width:5.0%">
+            <col style="width:5.0%">
+            <col style="width:5.6%">
+            <col style="width:4.8%">
+            <col style="width:6.8%">
+            <col style="width:5.4%">
+            <col style="width:5.4%">
+            <col style="width:5.4%">
+            <col style="width:5.6%">
+            <col style="width:21.8%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th rowspan="2">상차</th>
+              <th rowspan="2">주소</th>
+              <th rowspan="2">성명</th>
+              <th colspan="4">연합</th>
+              <th colspan="2">참한우</th>
+              <th rowspan="2">팔공슈퍼<br>송아지P</th>
+              <th rowspan="2">도그<br>세이브</th>
+              <th rowspan="2">육계<br>후기P</th>
+              <th rowspan="2">산란<br>중기M</th>
+              <th rowspan="2">합계</th>
+              <th rowspan="2">상세주소 · 연락처 · 결제</th>
+            </tr>
+            <tr>
+              <th>비육<br>중송F</th>
+              <th>큰소<br>중기F</th>
+              <th>팔공<br>2호</th>
+              <th>팔공<br>3호</th>
+              <th>번식P</th>
+              <th>2호</th>
+            </tr>
+          </thead>
+          <tbody id="fxBody"></tbody>
+        </table>
+        <div class="fx-bottom-bar">
+          <span id="fxTel">Tel. 053)380-3511~3513</span>
+          <span id="fxNum">Fax. 053)383-4475</span>
+        </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: ADDRESS BOOK -->
+  <section id="tab-address" class="hidden">
+    <div class="card">
+      <h2 class="card-title">농가 추가 / 수정</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="aName">농가 이름</label>
+          <input id="aName" type="text" placeholder="예: 김민수">
+        </div>
+        <div class="field">
+          <label for="aPhone">연락처</label>
+          <input id="aPhone" type="tel" placeholder="예: 010-1234-5678">
+        </div>
+      </div>
+      <div class="field">
+        <label for="aAddr">배송 주소 (두 곳이면 쉼표 , 로 구분)</label>
+        <input id="aAddr" type="text" placeholder="예: 경주시 진현동 ○○길 ○○">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="aZone">동선 구역</label>
+          <input id="aZone" type="text" placeholder="예: 진현 / 마동 / 시래 / 구정">
+        </div>
+        <div class="field">
+          <label for="aDefaultItem">기본 품목 (선택)</label>
+          <input id="aDefaultItem" type="text" placeholder="예: 한우육성 25kg">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="aLat">위도 (선택)</label>
+          <input id="aLat" type="number" step="0.00001" placeholder="35.79...">
+        </div>
+        <div class="field">
+          <label for="aLng">경도 (선택)</label>
+          <input id="aLng" type="number" step="0.00001" placeholder="129.31...">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="aPay">대금결제 구분</label>
+          <input id="aPay" type="text" placeholder="예: 신용카드 / 외상 / 선수금">
+        </div>
+        <div class="field">
+          <label for="aMemo">비고</label>
+          <input id="aMemo" type="text" placeholder="예: 대형차 진입 주의">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btnAddFarmer" class="btn primary" type="button">주소록 저장</button>
+        <button id="btnExportAddrCsv" class="btn" type="button">주소록 CSV 내보내기</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h2 class="card-title">CSV / 엑셀 붙여넣기로 한 번에 등록</h2>
+      <div class="note-box">
+        형식: <strong>이름, 주소, 연락처, 구역, 위도, 경도, 기본품목, 비고</strong> (쉼표 또는 엑셀 복사 탭 구분 자동 인식, 첫 줄 헤더가 있으면 자동 건너뜀)
+      </div>
+      <div class="btn-row">
+        <label class="file-label" for="csvFile">CSV 파일 선택</label>
+        <input id="csvFile" type="file" accept=".csv,.tsv,.txt" style="display:none;">
+      </div>
+      <textarea id="bulkPaste" placeholder="예)&#10;홍길동, 경주시 시래동 12-3, 010-1111-2222, 시래, 35.7712, 129.3220, 한우비육 25kg, 우사 앞"></textarea>
+      <div class="btn-row">
+        <button id="btnBulkImport" class="btn primary" type="button">붙여넣기 일괄 등록</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h2 class="card-title">등록된 농가 (<span id="farmerCount">0</span>곳)</h2>
+      <div id="farmerList" class="order-list"></div>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function() {
+  const FEED_ITEMS = [
+    '비육중송F', '큰소중기F', '팔공2호', '팔공3호',
+    '참한우번식P', '참한우2호', '팔공슈퍼송아지P', '도그세이브',
+    '육계후기P', '산란중기M'
+  ];
+  const KEYS = {
+    farmers: 'bnh_feed_farmers_v3',
+    orders: 'bnh_feed_orders_v2',
+    store: 'bnh_feed_store_v1',
+    settings: 'bnh_feed_settings_v3',
+    isSample: 'bnh_feed_is_sample_v2'
+  };
+
+  const DEFAULT_SETTINGS = {
+    faxTo: '대구축협',
+    faxNum: '053)383-4475',
+    telNum: '053)380-3511~3513',
+    sender: '불국사농협 배합사료 주문서',
+    cap: 190,
+    warehouse: '불국사농협 자재센터 (경주시 산업로 3019)',
+    whLat: 35.7885,
+    whLng: 129.3135
+  };
+
+  const SAMPLE_FARMERS = [];
+
+  const SAMPLE_ORDERS = [];
+
+  function readJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return fallback;
+      return JSON.parse(raw);
+    } catch { return fallback; }
+  }
+  function writeJson(key, val) {
+    localStorage.setItem(key, JSON.stringify(val));
+  }
+
+  let farmers = readJson(KEYS.farmers, null);
+  let orders = readJson(KEYS.orders, null);
+  let storeQty = readJson(KEYS.store, {});
+  storeRoutePos = localStorage.getItem('bnh_feed_store_pos_v1') !== '' && localStorage.getItem('bnh_feed_store_pos_v1') !== null
+    ? Number(localStorage.getItem('bnh_feed_store_pos_v1')) : null;
+  lastRouteSummary = localStorage.getItem('bnh_feed_route_summary_v1') || '';
+  let settings = Object.assign({}, DEFAULT_SETTINGS, readJson(KEYS.settings, {}));
+  let isSample = localStorage.getItem(KEYS.isSample);
+  if (farmers === null) {
+    farmers = SAMPLE_FARMERS.slice();
+    orders = orders === null ? SAMPLE_ORDERS.slice() : orders;
+    isSample = '1';
+  } else if (orders === null) {
+    orders = [];
+  }
+
+  let activeTab = sessionStorage.getItem('bnh_feed_tab') || 'orders';
+
+  const $ = id => document.getElementById(id);
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function haversineKm(lat1, lng1, lat2, lng2) {
+    const R = 6371;
+    const toRad = d => d * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function splitAddresses(addrStr) {
+    if (!addrStr) return [];
+    const s = String(addrStr).trim();
+    // Ignore commas inside parentheses e.g. (구주소. ...)
+    const parts = [];
+    let cur = '';
+    let depth = 0;
+    for (const ch of s) {
+      if (ch === '(') depth++;
+      else if (ch === ')') depth = Math.max(0, depth - 1);
+      if (ch === ',' && depth === 0) {
+        const t = cur.trim();
+        if (t) parts.push(t);
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    const last = cur.trim();
+    if (last) parts.push(last);
+    return parts;
+  }
+
+  function renderAddrPicker(addrs, activeAddr) {
+    const box = $('addrPickBox');
+    if (!addrs || addrs.length < 2) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    box.classList.remove('hidden');
+    box.innerHTML = addrs.map((a, i) => `
+      <button type="button" class="chip ${a === activeAddr ? 'active' : ''}" data-apick="${esc(a)}">주소 ${i+1}: ${esc(a)}</button>`).join('');
+  }
+
+  function normAddrKey(o) {
+    const a = String(o.addr || '').replace(/\s+/g, '').replace(/[().,-]/g, '').toLowerCase();
+    if (a) return 'addr:' + a;
+    return 'name:' + String(o.name || '').trim() + '|' + String(o.zone || '').trim();
+  }
+
+  function assignGroupNumbers(orderArr) {
+    // Same address => same loadNo (상차번호) & same dropNo (하차번호)
+    const uniqueKeys = [];
+    orderArr.forEach(o => {
+      const k = normAddrKey(o);
+      if (!uniqueKeys.includes(k)) uniqueKeys.push(k);
+    });
+    const totalStops = uniqueKeys.length;
+    const dropMap = {};
+    const loadMap = {};
+    uniqueKeys.forEach((k, i) => {
+      dropMap[k] = i + 1;
+      loadMap[k] = totalStops - i;
+    });
+    return { totalStops, dropMap, loadMap };
+  }
+
+  let editingOrderId = null;
+
+  function personTintClass(name, addr) {
+    const key = String(name || '').trim() + '|' + String(addr || '').trim();
+    let h = 0;
+    for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+    return 'tint-' + (h % 6);
+  }
+
+  function buildPersonTintMap(orderArr) {
+    const unique = [];
+    orderArr.forEach(o => {
+      const k = String(o.name || '').trim();
+      if (k && !unique.includes(k)) unique.push(k);
+    });
+    const m = {};
+    unique.forEach((k, i) => { m[k] = 'tint-' + (i % 6); });
+    return m;
+  }
+
+  function validCoord(x) {
+    return typeof x === 'number' && Number.isFinite(x) && x !== 0;
+  }
+
+  // Zone adjacency order (Gyeongju Bulguksa area: north <-> central(산업로3019) <-> south(외동))
+  const ZONE_ORDER = {
+    '평동': 1, '조양': 2, '하동': 3, '구정동': 4, '자재센터': 4,
+    '마동': 5, '시래': 6, '시동': 7, '방어': 8, '신계': 9, '외동': 10
+  };
+  let storeRoutePos = null; // null = auto, or integer index in combined drop order
+  let lastRouteSummary = '';
+
+  function tsp2Opt(stops) {
+    if (stops.length <= 2) return stops;
+    // Start from the stop furthest south (outermost) or nearest to edge so truck sweeps cleanly across zones
+    let bestPath = null;
+    let bestDist = Infinity;
+    for (let start = 0; start < stops.length; start++) {
+      const pool = stops.slice();
+      const path = [pool.splice(start, 1)[0]];
+      while (pool.length > 0) {
+        const cur = path[path.length - 1];
+        let bi = 0, bd = Infinity;
+        for (let i = 0; i < pool.length; i++) {
+          const d = haversineKm(cur.lat, cur.lng, pool[i].lat, pool[i].lng);
+          if (d < bd) { bd = d; bi = i; }
+        }
+        path.push(pool.splice(bi, 1)[0]);
+      }
+      // 2-opt improvement (open path)
+      let improved = true;
+      while (improved) {
+        improved = false;
+        for (let i = 1; i < path.length - 1; i++) {
+          for (let j = i + 1; j < path.length; j++) {
+            const dBefore =
+              haversineKm(path[i-1].lat, path[i-1].lng, path[i].lat, path[i].lng) +
+              (j + 1 < path.length ? haversineKm(path[j].lat, path[j].lng, path[j+1].lat, path[j+1].lng) : 0);
+            const dAfter =
+              haversineKm(path[i-1].lat, path[i-1].lng, path[j].lat, path[j].lng) +
+              (j + 1 < path.length ? haversineKm(path[i].lat, path[i].lng, path[j+1].lat, path[j+1].lng) : 0);
+            if (dAfter + 1e-6 < dBefore) {
+              const seg = path.slice(i, j + 1).reverse();
+              path.splice(i, seg.length, ...seg);
+              improved = true;
+            }
+          }
+        }
+      }
+      let totalD = 0;
+      for (let i = 0; i < path.length - 1; i++) totalD += haversineKm(path[i].lat, path[i].lng, path[i+1].lat, path[i+1].lng);
+      if (totalD < bestDist) { bestDist = totalD; bestPath = path; }
+    }
+    return bestPath;
+  }
+
+  function autoSortOrders() {
+    const storeTotalNow = FEED_ITEMS.reduce((a, it) => a + (Number(storeQty[it]) || 0), 0);
+    if (orders.length === 0 && storeTotalNow === 0) {
+      showToast('정렬할 주문이 없어요.');
+      return;
+    }
+
+    // Group farm orders by address so same address always stays together
+    const addrBuckets = new Map();
+    orders.forEach(o => {
+      const ak = normAddrKey(o);
+      if (!addrBuckets.has(ak)) {
+        const hasC = validCoord(o.lat) && validCoord(o.lng);
+        const z = o.zone || '';
+        addrBuckets.set(ak, {
+          key: ak,
+          kind: 'farm',
+          zone: z,
+          lat: hasC ? o.lat : null,
+          lng: hasC ? o.lng : null,
+          items: []
+        });
+      }
+      addrBuckets.get(ak).items.push(o);
+    });
+
+    // Cluster by zone so stops inside the same neighborhood are NEVER split up!
+    const zoneClusters = new Map();
+    addrBuckets.forEach(b => {
+      const zk = b.zone || '기타';
+      if (!zoneClusters.has(zk)) {
+        zoneClusters.set(zk, { zone: zk, isStore: false, buckets: [], lats: [], lngs: [] });
+      }
+      const c = zoneClusters.get(zk);
+      c.buckets.push(b);
+      if (validCoord(b.lat) && validCoord(b.lng)) { c.lats.push(b.lat); c.lngs.push(b.lng); }
+    });
+
+    // Include 자재센터(매장, 산업로 3019) as a real stop in the route!
+    if (storeTotalNow > 0) {
+      const whLat = validCoord(settings.whLat) ? settings.whLat : 35.7885;
+      const whLng = validCoord(settings.whLng) ? settings.whLng : 129.3135;
+      zoneClusters.set('__STORE__', {
+        zone: '자재센터(매장)',
+        isStore: true,
+        buckets: [],
+        lats: [whLat],
+        lngs: [whLng]
+      });
+    }
+
+    // Compute centroid per cluster and optimize neighborhood-to-neighborhood sweep
+    const clustersWithCoord = [];
+    const clustersNoCoord = [];
+    zoneClusters.forEach(c => {
+      if (c.lats.length > 0) {
+        c.lat = c.lats.reduce((a, b) => a + b, 0) / c.lats.length;
+        c.lng = c.lngs.reduce((a, b) => a + b, 0) / c.lngs.length;
+        clustersWithCoord.push(c);
+      } else {
+        clustersNoCoord.push(c);
+      }
+    });
+
+    const orderedZones = tsp2Opt(clustersWithCoord).concat(
+      clustersNoCoord.sort((a, b) => (ZONE_ORDER[a.zone] || 99) - (ZONE_ORDER[b.zone] || 99))
+    );
+
+    const newOrders = [];
+    const zoneSeqNames = [];
+    let newStoreLoadPos = null; // drop index among all stops (0 = first drop)
+    let stopCounter = 0;
+
+    orderedZones.forEach(c => {
+      zoneSeqNames.push(c.zone);
+      if (c.isStore) {
+        newStoreLoadPos = stopCounter; // 0-based drop index
+        stopCounter++;
+      } else {
+        c.buckets.forEach(b => {
+          b.items.forEach(o => newOrders.push(o));
+          stopCounter++;
+        });
+      }
+    });
+
+    orders = newOrders;
+    storeRoutePos = newStoreLoadPos;
+    lastRouteSummary = zoneSeqNames.join(' → ');
+    writeJson(KEYS.orders, orders);
+    localStorage.setItem('bnh_feed_store_pos_v1', storeRoutePos === null ? '' : String(storeRoutePos));
+    localStorage.setItem('bnh_feed_route_summary_v1', lastRouteSummary);
+    render();
+    showToast(`인접 동네 최적 동선 완료! (${lastRouteSummary})`);
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    sessionStorage.setItem('bnh_feed_tab', tab);
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    $('tab-orders').classList.toggle('hidden', tab !== 'orders');
+    $('tab-overview').classList.toggle('hidden', tab !== 'overview');
+    $('tab-fax').classList.toggle('hidden', tab !== 'fax');
+    $('tab-address').classList.toggle('hidden', tab !== 'address');
+  }
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function render() {
+    $('sampleBanner').classList.toggle('hidden', isSample !== '1');
+
+    const cap = Math.max(1, Number(settings.cap) || 190);
+    const storeTotal = FEED_ITEMS.reduce((acc, it) => acc + (Number(storeQty[it]) || 0), 0);
+    const total = orders.reduce((acc, o) => acc + (Number(o.qty) || 0), 0) + storeTotal;
+    const pct = Math.min(100, Math.round((total / cap) * 100));
+    $('totalQty').textContent = total.toLocaleString('ko-KR');
+    $('capLabel').textContent = cap.toLocaleString('ko-KR');
+    $('progressFill').style.width = pct + '%';
+
+    const badge = $('truckBadge');
+    badge.className = 'state-tag';
+    if (total === 0) {
+      badge.textContent = '주문 대기';
+      $('remainText').textContent = `${cap}포 남음`;
+    } else if (total < cap) {
+      const rem = cap - total;
+      badge.textContent = pct >= 85 ? '한 차 임박' : '모으는 중';
+      if (pct >= 85) badge.classList.add('warn');
+      $('remainText').textContent = `${rem.toLocaleString('ko-KR')}포 남음`;
+    } else if (total === cap) {
+      badge.textContent = '한 차 완료';
+      badge.classList.add('ok');
+      $('remainText').textContent = '발주 가능 (딱 1차)';
+    } else {
+      badge.textContent = `초과 (+${(total - cap).toLocaleString('ko-KR')}포)`;
+      badge.classList.add('danger');
+      $('remainText').textContent = `${(total - cap).toLocaleString('ko-KR')}포 초과`;
+    }
+
+    $('warehouseText').textContent = settings.warehouse || '미설정';
+    $('faxNumText').textContent = settings.faxNum || '미설정 (팩스 발주서 탭에서 입력)';
+    $('orderCount').textContent = orders.length;
+    const eb = $('emptyFarmerBanner');
+    if (eb) eb.style.display = farmers.length === 0 ? 'block' : 'none';
+    if (lastRouteSummary) {
+      $('routeHint').innerHTML = `<strong>추천 하차 동선</strong>: ${esc(lastRouteSummary)} <br><span style="font-size:12px;">자재센터(산업로 3019 · 매장) 포함 인접 동네 최단 경로 · 상차는 역순</span>`;
+    }
+
+    // Order list
+    const listEl = $('orderList');
+    if (orders.length === 0) {
+      listEl.innerHTML = '<div class="empty">아직 추가된 주문이 없어요. 위에서 농가 이름을 입력해 주문을 추가해 보세요.</div>';
+    } else {
+      const nums = assignGroupNumbers(orders);
+      const tintMap = buildPersonTintMap(orders);
+      listEl.innerHTML = orders.map((o, idx) => {
+        const ak = normAddrKey(o);
+        const dropNo = nums.dropMap[ak];
+        const loadNo = nums.loadMap[ak];
+        const tint = tintMap[String(o.name || '').trim()] || personTintClass(o.name, o.addr);
+        const isEditing = editingOrderId === o.id;
+        const editHtml = isEditing ? `
+          <div class="inline-edit">
+            <div class="grid-2">
+              <div class="field">
+                <label>품목</label>
+                <select id="edItem_${idx}">
+                  ${FEED_ITEMS.map(it => `<option value="${esc(it)}" ${o.item === it ? 'selected' : ''}>${esc(it)}</option>`).join('')}
+                  ${!FEED_ITEMS.includes(o.item) && o.item ? `<option value="${esc(o.item)}" selected>${esc(o.item)}</option>` : ''}
+                </select>
+              </div>
+              <div class="field">
+                <label>수량 (포)</label>
+                <input id="edQty_${idx}" type="number" min="1" step="1" value="${Number(o.qty) || 1}">
+              </div>
+            </div>
+            <div class="field">
+              <label>주소</label>
+              <input id="edAddr_${idx}" type="text" value="${esc(o.addr || '')}">
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>결제구분</label>
+                <input id="edPay_${idx}" type="text" value="${esc(o.pay || '')}">
+              </div>
+              <div class="field">
+                <label>비고</label>
+                <input id="edMemo_${idx}" type="text" value="${esc(o.memo || '')}">
+              </div>
+            </div>
+            <div class="btn-row" style="justify-content:flex-end;">
+              <button class="btn small" type="button" data-act="cancel-edit" data-idx="${idx}">취소</button>
+              <button class="btn small primary" type="button" data-act="save-edit" data-idx="${idx}">저장</button>
+            </div>
+          </div>` : '';
+        return `
+          <div class="order-item ${tint}">
+            <div class="order-head">
+              <div class="seq-group">
+                <span class="seq-badge">하차 ${dropNo}번</span>
+                <span class="load-badge">상차 ${loadNo}번</span>
+                <span class="order-name">${esc(o.name)}</span>
+              </div>
+              <strong style="font-size:15px;">${Number(o.qty).toLocaleString('ko-KR')}포</strong>
+            </div>
+            <div class="order-sub">${esc(o.item || '품목 미입력')} · ${esc(o.addr || '주소 미입력')}${o.zone ? ` (${esc(o.zone)})` : ''}</div>
+            ${o.phone || o.pay || o.memo ? `<div class="order-sub">${[o.phone, o.pay ? '결제: ' + o.pay : '', o.memo].filter(Boolean).map(esc).join(' · ')}</div>` : ''}
+            <div class="order-actions">
+              <div class="seq-group">
+                <button class="icon-btn" type="button" data-act="up" data-idx="${idx}" ${idx === 0 ? 'disabled style="opacity:.4"' : ''}>▲</button>
+                <button class="icon-btn" type="button" data-act="down" data-idx="${idx}" ${idx === orders.length - 1 ? 'disabled style="opacity:.4"' : ''}>▼</button>
+              </div>
+              <div class="seq-group">
+                <button class="btn small" type="button" data-act="edit" data-idx="${idx}">${isEditing ? '닫기' : '수정'}</button>
+                <button class="btn small danger" type="button" data-act="del" data-idx="${idx}">삭제</button>
+              </div>
+            </div>
+            ${editHtml}
+          </div>`;
+      }).join('');
+    }
+
+    // Settings inputs
+    $('sFaxTo').value = settings.faxTo || '';
+    $('sFaxNum').value = settings.faxNum || '';
+    $('sSender').value = settings.sender || '';
+    $('sCap').value = cap;
+    $('sWarehouse').value = settings.warehouse || '';
+    $('sWhLat').value = validCoord(settings.whLat) ? settings.whLat : '';
+    $('sWhLng').value = validCoord(settings.whLng) ? settings.whLng : '';
+
+    // Store grid render
+    $('storeSumLabel').textContent = storeTotal.toLocaleString('ko-KR');
+    $('storeGrid').innerHTML = FEED_ITEMS.map(it => `
+      <div class="store-input-item">
+        <label>${esc(it)}</label>
+        <input type="number" min="0" step="1" data-store-item="${esc(it)}" value="${storeQty[it] ? Number(storeQty[it]) : ''}" placeholder="0">
+      </div>`).join('');
+
+    // Fax matrix preview (불국사농협 배합사료 주문서 (대구축협))
+    const now = new Date();
+    const days = ['일','월','화','수','목','금','토'];
+    $('fxDate').textContent = `${now.getMonth()+1}월 ${now.getDate()}일 ${days[now.getDay()]}요일`;
+    $('fxTitle').textContent = `불국사농협 배합사료 주문서 (${settings.faxTo || '대구축협'})`;
+    $('fxTel').textContent = `Tel. ${settings.telNum || '053)380-3511~3513'}`;
+    $('fxNum').textContent = `Fax. ${settings.faxNum || '053)383-4475'}`;
+
+    // Group orders by farmer+address in loading/unloading order (keep order of first appearance)
+    const grouped = [];
+    const gMap = new Map();
+    orders.forEach((o, idx) => {
+      const key = `${o.name}__${o.addr || ''}`;
+      if (!gMap.has(key)) {
+        const entry = {
+          name: o.name,
+          zone: o.zone || '',
+          addr: o.addr || '',
+          phone: o.phone || '',
+          pay: o.pay || '',
+          memo: o.memo || '',
+          items: {},
+          extra: [],
+          sum: 0,
+          firstIdx: idx
+        };
+        gMap.set(key, entry);
+        grouped.push(entry);
+      }
+      const g = gMap.get(key);
+      const q = Number(o.qty) || 0;
+      if (FEED_ITEMS.includes(o.item)) {
+        g.items[o.item] = (g.items[o.item] || 0) + q;
+      } else if (o.item) {
+        g.extra.push(`${o.item} ${q}`);
+      }
+      g.sum += q;
+    });
+
+    const colTotals = {};
+    FEED_ITEMS.forEach(it => colTotals[it] = 0);
+    let grandTotal = 0;
+
+    // Build drop list combining farm groups + 자재센터(매장) in optimized neighborhood order!
+    let storeRowSum = FEED_ITEMS.reduce((a, it) => a + (Number(storeQty[it]) || 0), 0);
+    const dropCombined = grouped.slice();
+    if (storeRowSum > 0 && storeRoutePos !== null && Number.isFinite(storeRoutePos)) {
+      const insAt = Math.min(dropCombined.length, Math.max(0, storeRoutePos));
+      dropCombined.splice(insAt, 0, { isStore: true, name: '매장(자재센터)', zone: '자재센터', addr: '경주시 산업로 3019', sum: storeRowSum, items: storeQty, extra: [] });
+    }
+    const loadOrderedAll = dropCombined.slice().reverse();
+    const loadOrdered = grouped.slice().reverse();
+    const addrLoadMap = {};
+    let nextLoadNo = 1;
+    loadOrderedAll.forEach(g => {
+      const ak = g.isStore ? '__STORE__' : normAddrKey(g);
+      if (!(ak in addrLoadMap)) addrLoadMap[ak] = nextLoadNo++;
+    });
+
+    let tbodyHtml = '';
+    loadOrderedAll.forEach((g) => {
+      if (g.isStore) {
+        const sNo = addrLoadMap['__STORE__'];
+        const storeCells = FEED_ITEMS.map(it => {
+          const v = Number(storeQty[it]) || 0;
+          colTotals[it] += v;
+          return `<td class="num">${v ? v : ''}</td>`;
+        }).join('');
+        grandTotal += storeRowSum;
+        tbodyHtml += `
+          <tr class="store-row">
+            <td class="num">${sNo}</td>
+            <td class="nowrap">자재센터</td>
+            <td class="nowrap"><strong>매 장</strong></td>
+            ${storeCells}
+            <td class="num">${storeRowSum}</td>
+            <td class="addr-detail">경주시 산업로 3019 · 매장 입고분</td>
+          </tr>`;
+        return;
+      }
+      const loadNo = addrLoadMap[normAddrKey(g)];
+      const cells = FEED_ITEMS.map(it => {
+        const v = g.items[it] || 0;
+        colTotals[it] += v;
+        return `<td class="num">${v ? v : ''}</td>`;
+      }).join('');
+      grandTotal += g.sum;
+      const detailParts = [g.addr, g.phone, g.pay ? `[${g.pay}]` : '', g.memo, g.extra.join(', ')].filter(Boolean);
+      tbodyHtml += `
+        <tr>
+          <td class="num">${loadNo}</td>
+          <td class="nowrap">${esc(g.zone)}</td>
+          <td class="nowrap"><strong>${esc(g.name)}</strong></td>
+          ${cells}
+          <td class="num">${g.sum}</td>
+          <td class="addr-detail">${esc(detailParts.join(' · '))}</td>
+        </tr>`;
+    });
+
+    // Pad blank rows to look like the real paper sheet (at least 10 rows total)
+    const blankCount = Math.max(0, 10 - loadOrderedAll.length);
+    for (let b = 0; b < blankCount; b++) {
+      tbodyHtml += `<tr><td class="empty-row"></td><td></td><td></td>${FEED_ITEMS.map(()=>'<td></td>').join('')}<td></td><td></td></tr>`;
+    }
+
+    // If store qty exists without auto-route position yet, append store row at bottom
+    if (!(storeRowSum > 0 && storeRoutePos !== null && Number.isFinite(storeRoutePos))) {
+      const storeCells = FEED_ITEMS.map(it => {
+        const v = Number(storeQty[it]) || 0;
+        colTotals[it] += v;
+        return `<td class="num">${v ? v : ''}</td>`;
+      }).join('');
+      grandTotal += storeRowSum;
+      tbodyHtml += `
+        <tr class="store-row">
+          <td class="num">${storeRowSum > 0 ? nextLoadNo : ''}</td>
+          <td colspan="2">매 장</td>
+          ${storeCells}
+          <td class="num">${storeRowSum || ''}</td>
+          <td class="addr-detail">경주시 산업로 3019 · 매장 입고분</td>
+        </tr>`;
+    }
+
+    // Total row (합계)
+    const totalCells = FEED_ITEMS.map(it => `<td class="num">${colTotals[it] || ''}</td>`).join('');
+    tbodyHtml += `
+      <tr class="total-row">
+        <td></td>
+        <td colspan="2">합 계</td>
+        ${totalCells}
+        <td class="num">${grandTotal}</td>
+        <td class="addr-detail">${grandTotal >= cap ? '한 차 발주 가능' : `잔여 ${cap - grandTotal}포`}</td>
+      </tr>`;
+
+    $('fxBody').innerHTML = tbodyHtml;
+
+    // Overview tab render
+    const ovNums = assignGroupNumbers(orders);
+    $('ovTotal').textContent = `${grandTotal.toLocaleString('ko-KR')}포`;
+    $('ovStops').textContent = `${orders.length}건 / ${ovNums.totalStops}곳`;
+    $('ovStore').textContent = `${storeRowSum.toLocaleString('ko-KR')}포`;
+    $('ovCapState').textContent = grandTotal >= cap
+      ? (grandTotal === cap ? '한 차 완료 (딱 1차)' : `${(grandTotal - cap).toLocaleString('ko-KR')}포 초과`)
+      : `${(cap - grandTotal).toLocaleString('ko-KR')}포 남음`;
+
+    // Horizontal order summary table (가로보기)
+    const farmTotals = {};
+    FEED_ITEMS.forEach(it => farmTotals[it] = (colTotals[it] || 0) - (Number(storeQty[it]) || 0));
+    const farmSumAll = FEED_ITEMS.reduce((a, it) => a + farmTotals[it], 0);
+    const shortLabels = {
+      '비육중송F':'비육<br>중송F', '큰소중기F':'큰소<br>중기F', '팔공2호':'팔공<br>2호', '팔공3호':'팔공<br>3호',
+      '참한우번식P':'참한우<br>번식P', '참한우2호':'참한우<br>2호', '팔공슈퍼송아지P':'팔공슈퍼<br>송아지P',
+      '도그세이브':'도그<br>세이브', '육계후기P':'육계<br>후기P', '산란중기M':'산란<br>중기M'
+    };
+    $('ovItemsTable').innerHTML = `
+      <thead>
+        <tr>
+          <th style="text-align:left;padding-left:10px;">구분</th>
+          ${FEED_ITEMS.map(it => `<th>${shortLabels[it] || esc(it)}</th>`).join('')}
+          <th>합계</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="text-align:left;padding-left:10px;font-weight:600;">농가</td>
+          ${FEED_ITEMS.map(it => `<td>${farmTotals[it] || '-'}</td>`).join('')}
+          <td><strong>${farmSumAll.toLocaleString('ko-KR')}</strong></td>
+        </tr>
+        <tr>
+          <td style="text-align:left;padding-left:10px;font-weight:600;">매장</td>
+          ${FEED_ITEMS.map(it => `<td>${Number(storeQty[it]) || '-'}</td>`).join('')}
+          <td><strong>${storeRowSum.toLocaleString('ko-KR')}</strong></td>
+        </tr>
+        <tr class="h-total">
+          <td style="text-align:left;padding-left:10px;">합계</td>
+          ${FEED_ITEMS.map(it => `<td>${colTotals[it] || '-'}</td>`).join('')}
+          <td>${grandTotal.toLocaleString('ko-KR')}</td>
+        </tr>
+      </tbody>`;
+
+    // Zones breakdown
+    const zoneSums = {};
+    orders.forEach(o => {
+      const z = o.zone || '미지정';
+      zoneSums[z] = (zoneSums[z] || 0) + (Number(o.qty) || 0);
+    });
+    if (storeRowSum > 0) zoneSums['매장'] = (zoneSums['매장'] || 0) + storeRowSum;
+    const zEntries = Object.entries(zoneSums).sort((a, b) => b[1] - a[1]);
+    $('ovZones').innerHTML = zEntries.length
+      ? zEntries.map(([z, v]) => `<div class="stat-fill" style="display:flex;justify-content:space-between;"><span>${esc(z)}</span><strong>${v.toLocaleString('ko-KR')}포</strong></div>`).join('')
+      : '<div class="empty">아직 주문이 없어요.</div>';
+
+    // Payment breakdown
+    const paySums = {};
+    orders.forEach(o => {
+      const py = o.pay || '미기재';
+      paySums[py] = (paySums[py] || 0) + (Number(o.qty) || 0);
+    });
+    const pEntries = Object.entries(paySums).sort((a, b) => b[1] - a[1]);
+    $('ovPays').innerHTML = pEntries.length
+      ? pEntries.map(([py, v]) => `<div class="stat-fill" style="display:flex;justify-content:space-between;"><span>${esc(py)}</span><strong>${v.toLocaleString('ko-KR')}포</strong></div>`).join('')
+      : '<div class="empty">아직 주문이 없어요.</div>';
+
+    // All orders summary by 상차번호
+    if (!loadOrdered.length && storeRowSum === 0) {
+      $('ovAllList').innerHTML = '<div class="empty">아직 주문이 없어요.</div>';
+    } else {
+      let ovRows = loadOrdered.map(g => {
+        const lno = addrLoadMap[normAddrKey(g)];
+        const itemsTxt = [
+          ...FEED_ITEMS.filter(it => g.items[it]).map(it => `${it} ${g.items[it]}`),
+          ...g.extra
+        ].join(', ');
+        return `
+          <div class="order-item ${personTintClass(g.name, g.addr)}">
+            <div class="order-head">
+              <div class="seq-group">
+                <span class="seq-badge">상차 ${lno}번</span>
+                <span class="order-name">${esc(g.name)}</span>
+                <span class="order-sub">${esc(g.zone || '')}</span>
+              </div>
+              <strong>${g.sum.toLocaleString('ko-KR')}포</strong>
+            </div>
+            <div class="order-sub">${esc(itemsTxt)}</div>
+            <div class="order-sub">${[g.addr, g.phone, g.pay ? '결제: ' + g.pay : ''].filter(Boolean).map(esc).join(' · ')}</div>
+          </div>`;
+      }).join('');
+      if (storeRowSum > 0) {
+        const stTxt = FEED_ITEMS.filter(it => Number(storeQty[it]) > 0).map(it => `${it} ${Number(storeQty[it])}`).join(', ');
+        ovRows += `
+          <div class="order-item">
+            <div class="order-head">
+              <div class="seq-group">
+                <span class="seq-badge">상차 ${nextLoadNo}번</span>
+                <span class="order-name">매장</span>
+              </div>
+              <strong>${storeRowSum.toLocaleString('ko-KR')}포</strong>
+            </div>
+            <div class="order-sub">${esc(stTxt)}</div>
+          </div>`;
+      }
+      $('ovAllList').innerHTML = ovRows;
+    }
+
+    // Farmer list
+    $('farmerCount').textContent = farmers.length;
+    const fList = $('farmerList');
+    if (farmers.length === 0) {
+      fList.innerHTML = '<div class="empty">등록된 농가가 없어요. 위에서 추가하거나 CSV를 붙여넣어 주세요.</div>';
+    } else {
+      fList.innerHTML = farmers.map((f, idx) => `
+        <div class="order-item">
+          <div class="order-head">
+            <span class="order-name">${esc(f.name)}</span>
+            <span class="order-sub">${[f.zone, f.pay].filter(Boolean).map(esc).join(' · ')}</span>
+          </div>
+          <div class="order-sub">${esc(f.addr || '주소 미입력')}${f.phone ? ` · ${esc(f.phone)}` : ''}</div>
+          <div class="order-sub">${f.defaultItem ? `기본: ${esc(f.defaultItem)}` : ''}${validCoord(f.lat) && validCoord(f.lng) ? ` · 좌표 ${f.lat.toFixed(4)}, ${f.lng.toFixed(4)}` : ''}${f.memo ? ` · ${esc(f.memo)}` : ''}</div>
+          <div class="order-actions" style="justify-content:flex-end;">
+            <button class="btn small" type="button" data-fact="fill" data-idx="${idx}">주문에 넣기</button>
+            <button class="btn small danger" type="button" data-fact="del" data-idx="${idx}">삭제</button>
+          </div>
+        </div>`).join('');
+    }
+  }
+
+  // Autocomplete
+  function updateAC() {
+    const q = $('oName').value.trim().toLowerCase();
+    const ac = $('acList');
+    const matches = q ? farmers.filter(f => f.name.toLowerCase().includes(q) || (f.addr || '').toLowerCase().includes(q)) : farmers.slice(0, 6);
+    if (!matches.length) { ac.classList.remove('open'); return; }
+    ac.innerHTML = matches.slice(0, 8).map(f => `
+      <button type="button" class="ac-item" data-fid="${esc(f.id)}">
+        <span class="name">${esc(f.name)}</span>
+        <span class="addr">${esc(f.addr || '')}${f.phone ? ' · ' + esc(f.phone) : ''}</span>
+      </button>`).join('');
+    ac.classList.add('open');
+  }
+  $('oName').addEventListener('input', updateAC);
+  $('oName').addEventListener('focus', updateAC);
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#oName') && !e.target.closest('#acList')) {
+      $('acList').classList.remove('open');
+    }
+  });
+  let selectedFarmerCoord = { lat: null, lng: null };
+  let pendingItems = [];
+
+  function renderPendingItems() {
+    const box = $('pendingItemsBox');
+    if (!pendingItems.length) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    box.classList.remove('hidden');
+    box.innerHTML = pendingItems.map((p, i) => `
+      <button type="button" class="chip active" data-pdel="${i}">${esc(p.item)} ${p.qty}포 ✕</button>`).join('');
+  }
+
+  $('pendingItemsBox').addEventListener('click', e => {
+    const btn = e.target.closest('[data-pdel]');
+    if (!btn) return;
+    pendingItems.splice(Number(btn.dataset.pdel), 1);
+    renderPendingItems();
+  });
+
+  $('btnQueueItem').addEventListener('click', () => {
+    const item = $('oItem').value.trim();
+    const qty = Number($('oQty').value);
+    if (!item) { showToast('담을 사료 품목을 먼저 선택해 주세요.'); $('oItem').focus(); return; }
+    if (!Number.isFinite(qty) || qty <= 0) { showToast('수량을 1 이상으로 입력해 주세요.'); $('oQty').focus(); return; }
+    const ex = pendingItems.find(p => p.item === item);
+    if (ex) ex.qty += qty;
+    else pendingItems.push({ item, qty });
+    $('oItem').value = '';
+    $('oQty').value = '';
+    document.querySelectorAll('#quickItems .chip').forEach(c => c.classList.remove('active'));
+    renderPendingItems();
+    showToast(`${item} ${qty}포 담았어요. 품목을 더 고르거나 [주문 추가]를 누르세요.`);
+  });
+  $('acList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-fid]');
+    if (!btn) return;
+    const f = farmers.find(x => x.id === btn.dataset.fid);
+    if (!f) return;
+    fillOrderFromFarmer(f);
+    $('acList').classList.remove('open');
+  });
+  function fillOrderFromFarmer(f) {
+    $('oName').value = f.name || '';
+    $('oPhone').value = f.phone || '';
+    const addrs = splitAddresses(f.addr || '');
+    if (addrs.length >= 2) {
+      $('oAddr').value = addrs[0];
+      renderAddrPicker(addrs, addrs[0]);
+    } else {
+      $('oAddr').value = f.addr || '';
+      renderAddrPicker([], '');
+    }
+    $('oZone').value = f.zone || '';
+    $('oPay').value = f.pay || '';
+    if (f.defaultItem && !$('oItem').value.trim()) $('oItem').value = f.defaultItem;
+    $('oMemo').value = f.memo || '';
+    selectedFarmerCoord = { lat: validCoord(f.lat) ? f.lat : null, lng: validCoord(f.lng) ? f.lng : null };
+    $('oQty').focus();
+  }
+
+  $('quickItems').addEventListener('click', e => {
+    const chip = e.target.closest('[data-item]');
+    if (!chip) return;
+    $('oItem').value = chip.dataset.item;
+    document.querySelectorAll('#quickItems .chip').forEach(c => c.classList.toggle('active', c === chip));
+    $('oQty').focus();
+  });
+  $('oItem').addEventListener('input', () => {
+    const v = $('oItem').value.trim();
+    document.querySelectorAll('#quickItems .chip').forEach(c => c.classList.toggle('active', c.dataset.item === v));
+  });
+
+  $('btnAddOrder').addEventListener('click', () => {
+    const name = $('oName').value.trim();
+    if (!name) { showToast('농가 이름을 입력해 주세요.'); $('oName').focus(); return; }
+    const curItem = $('oItem').value.trim();
+    const curQty = Number($('oQty').value);
+    const itemsToAdd = pendingItems.slice();
+    if (curItem && Number.isFinite(curQty) && curQty > 0) {
+      const ex = itemsToAdd.find(p => p.item === curItem);
+      if (ex) ex.qty += curQty;
+      else itemsToAdd.push({ item: curItem, qty: curQty });
+    }
+    if (itemsToAdd.length === 0) {
+      showToast('품목과 수량(1 이상)을 입력해 주세요.');
+      if (!curItem) $('oItem').focus(); else $('oQty').focus();
+      return;
+    }
+    const matched = farmers.find(f => f.name === name);
+    const lat = selectedFarmerCoord.lat ?? (matched && validCoord(matched.lat) ? matched.lat : null);
+    const lng = selectedFarmerCoord.lng ?? (matched && validCoord(matched.lng) ? matched.lng : null);
+    const phone = $('oPhone').value.trim();
+    const addr = $('oAddr').value.trim();
+    const zone = $('oZone').value.trim();
+    const pay = $('oPay').value.trim();
+    const memo = $('oMemo').value.trim();
+    let totalAdded = 0;
+    itemsToAdd.forEach((it, idx) => {
+      orders.push({
+        id: 'o_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+        name, phone, addr, zone, pay,
+        item: it.item,
+        qty: it.qty,
+        memo, lat, lng
+      });
+      totalAdded += it.qty;
+    });
+    writeJson(KEYS.orders, orders);
+    resetOrderForm();
+    render();
+    showToast(`${name} ${itemsToAdd.length}종(총 ${totalAdded}포) 추가됐어요.`);
+  });
+
+  $('addrPickBox').addEventListener('click', e => {
+    const btn = e.target.closest('[data-apick]');
+    if (!btn) return;
+    const chosen = btn.dataset.apick;
+    $('oAddr').value = chosen;
+    document.querySelectorAll('#addrPickBox .chip').forEach(c => c.classList.toggle('active', c === btn));
+  });
+
+  function resetOrderForm() {
+    ['oName','oPhone','oAddr','oZone','oPay','oQty','oItem','oMemo'].forEach(id => $(id).value = '');
+    document.querySelectorAll('#quickItems .chip').forEach(c => c.classList.remove('active'));
+    renderAddrPicker([], '');
+    pendingItems = [];
+    renderPendingItems();
+    selectedFarmerCoord = { lat: null, lng: null };
+  }
+  $('btnResetOrderForm').addEventListener('click', resetOrderForm);
+
+  $('orderList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const idx = Number(btn.dataset.idx);
+    const act = btn.dataset.act;
+    if (act === 'del') {
+      if (editingOrderId === orders[idx].id) editingOrderId = null;
+      orders.splice(idx, 1);
+      writeJson(KEYS.orders, orders);
+      render();
+    } else if (act === 'up' && idx > 0) {
+      [orders[idx-1], orders[idx]] = [orders[idx], orders[idx-1]];
+      writeJson(KEYS.orders, orders);
+      render();
+    } else if (act === 'down' && idx < orders.length - 1) {
+      [orders[idx], orders[idx+1]] = [orders[idx+1], orders[idx]];
+      writeJson(KEYS.orders, orders);
+      render();
+    } else if (act === 'edit') {
+      editingOrderId = editingOrderId === orders[idx].id ? null : orders[idx].id;
+      render();
+    } else if (act === 'cancel-edit') {
+      editingOrderId = null;
+      render();
+    } else if (act === 'save-edit') {
+      const q = Number($(`edQty_${idx}`).value);
+      if (!Number.isFinite(q) || q <= 0) {
+        showToast('수량을 1 이상으로 입력해 주세요.');
+        return;
+      }
+      orders[idx].item = $(`edItem_${idx}`).value;
+      orders[idx].qty = q;
+      orders[idx].addr = $(`edAddr_${idx}`).value.trim();
+      orders[idx].pay = $(`edPay_${idx}`).value.trim();
+      orders[idx].memo = $(`edMemo_${idx}`).value.trim();
+      editingOrderId = null;
+      writeJson(KEYS.orders, orders);
+      render();
+      showToast('주문 내용을 수정했어요.');
+    }
+  });
+
+  $('btnAutoRoute').addEventListener('click', autoSortOrders);
+  $('btnToFax').addEventListener('click', () => switchTab('fax'));
+  $('btnTopFax').addEventListener('click', () => switchTab('fax'));
+  $('storeGrid').addEventListener('input', e => {
+    const inp = e.target.closest('[data-store-item]');
+    if (!inp) return;
+    const item = inp.dataset.storeItem;
+    const val = Number(inp.value);
+    storeQty[item] = Number.isFinite(val) && val > 0 ? val : 0;
+    writeJson(KEYS.store, storeQty);
+    // update summary totals without stealing focus
+    const st = FEED_ITEMS.reduce((a, it) => a + (Number(storeQty[it]) || 0), 0);
+    const tot = orders.reduce((a, o) => a + (Number(o.qty) || 0), 0) + st;
+    const capNow = Math.max(1, Number(settings.cap) || 190);
+    $('storeSumLabel').textContent = st.toLocaleString('ko-KR');
+    $('totalQty').textContent = tot.toLocaleString('ko-KR');
+    $('progressFill').style.width = Math.min(100, Math.round((tot / capNow) * 100)) + '%';
+  });
+  $('storeGrid').addEventListener('change', () => render());
+  $('btnClearStore').addEventListener('click', () => {
+    storeQty = {};
+    writeJson(KEYS.store, storeQty);
+    render();
+    showToast('매장 발주 수량을 비웠어요.');
+  });
+  $('btnClearOrders').addEventListener('click', () => {
+    if (!orders.length) return;
+    orders = [];
+    writeJson(KEYS.orders, orders);
+    render();
+    showToast('현재 주문 리스트를 비웠어요.');
+  });
+
+  // Settings & Fax
+  $('btnSaveSettings').addEventListener('click', () => {
+    settings = {
+      faxTo: $('sFaxTo').value.trim() || '농협사료',
+      faxNum: $('sFaxNum').value.trim(),
+      sender: $('sSender').value.trim() || '불국사농협 사료계',
+      cap: Math.max(1, Number($('sCap').value) || 190),
+      warehouse: $('sWarehouse').value.trim() || '불국사농협 자재센터 (경주시 산업로 3019)',
+      whLat: $('sWhLat').value ? Number($('sWhLat').value) : null,
+      whLng: $('sWhLng').value ? Number($('sWhLng').value) : null
+    };
+    writeJson(KEYS.settings, settings);
+    render();
+    showToast('설정을 저장했어요.');
+  });
+
+  $('btnFaxAction').addEventListener('click', () => {
+    if (settings.faxNum) {
+      showToast(`팩스번호 ${settings.faxNum} 확인 후 인쇄/PDF로 발송하세요.`);
+    } else {
+      showToast('팩스 발주서 인쇄/PDF 창을 열어요.');
+    }
+    setTimeout(() => window.print(), 200);
+  });
+
+  function downloadCsv(filename, rows) {
+    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  $('btnExportOrderCsv').addEventListener('click', () => {
+    const rows = [['하차순', '상차순', '농가명', '주소', '연락처', '구역', '품목', '수량', '결제', '비고']];
+    orders.forEach((o, i) => rows.push([i+1, orders.length-i, o.name, o.addr, o.phone, o.zone, o.item, o.qty, o.pay || '', o.memo]));
+    downloadCsv('불국사농협_사료발주서.csv', rows);
+  });
+
+  $('btnExportAddrCsv').addEventListener('click', () => {
+    const rows = [['이름', '주소', '연락처', '구역', '위도', '경도', '기본품목', '비고', '결제구분']];
+    farmers.forEach(f => rows.push([f.name, f.addr, f.phone, f.zone, f.lat ?? '', f.lng ?? '', f.defaultItem, f.memo, f.pay || '']));
+    downloadCsv('불국사농협_농가주소록.csv', rows);
+  });
+
+  // Farmer CRUD
+  $('btnAddFarmer').addEventListener('click', () => {
+    const name = $('aName').value.trim();
+    if (!name) { showToast('농가 이름을 입력해 주세요.'); return; }
+    const rec = {
+      id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      name,
+      phone: $('aPhone').value.trim(),
+      addr: $('aAddr').value.trim(),
+      zone: $('aZone').value.trim(),
+      pay: $('aPay').value.trim(),
+      defaultItem: $('aDefaultItem').value.trim(),
+      lat: $('aLat').value ? Number($('aLat').value) : null,
+      lng: $('aLng').value ? Number($('aLng').value) : null,
+      memo: $('aMemo').value.trim()
+    };
+    const existIdx = farmers.findIndex(f => f.name === name);
+    if (existIdx >= 0) farmers[existIdx] = Object.assign(farmers[existIdx], rec, { id: farmers[existIdx].id });
+    else farmers.push(rec);
+    isSample = '0';
+    localStorage.setItem(KEYS.isSample, '0');
+    writeJson(KEYS.farmers, farmers);
+    ['aName','aPhone','aAddr','aZone','aPay','aDefaultItem','aLat','aLng','aMemo'].forEach(id => $(id).value = '');
+    render();
+    showToast(`${name} 주소록에 저장했어요.`);
+  });
+
+  $('farmerList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-fact]');
+    if (!btn) return;
+    const idx = Number(btn.dataset.idx);
+    if (btn.dataset.fact === 'del') {
+      farmers.splice(idx, 1);
+      writeJson(KEYS.farmers, farmers);
+      render();
+    } else if (btn.dataset.fact === 'fill') {
+      fillOrderFromFarmer(farmers[idx]);
+      switchTab('orders');
+    }
+  });
+
+  function parseCsvRow(line, sep) {
+    const out = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inQ) {
+        if (ch === '"') {
+          if (line[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = false;
+        } else cur += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === sep) { out.push(cur.trim()); cur = ''; }
+        else cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function importText(text) {
+    const clean = text.replace(/^\uFEFF/, '');
+    const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    let added = 0;
+    lines.forEach((line, i) => {
+      const sep = line.includes('\t') ? '\t' : ',';
+      const cols = parseCsvRow(line, sep);
+      if (i === 0 && (cols[0] === '이름' || cols[0] === '농가명' || cols[0] === '성명')) return;
+      if (!cols[0]) return;
+      const lat = cols[4] ? Number(cols[4]) : null;
+      const lng = cols[5] ? Number(cols[5]) : null;
+      const rec = {
+        id: 'f_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+        name: cols[0],
+        addr: cols[1] || '',
+        phone: cols[2] || '',
+        zone: cols[3] || '',
+        lat: Number.isFinite(lat) ? lat : null,
+        lng: Number.isFinite(lng) ? lng : null,
+        defaultItem: cols[6] || '',
+        memo: cols[7] || '',
+        pay: cols[8] || ''
+      };
+      const ex = farmers.findIndex(f => f.name === rec.name);
+      if (ex >= 0) farmers[ex] = Object.assign(farmers[ex], rec, { id: farmers[ex].id });
+      else farmers.push(rec);
+      added++;
+    });
+    if (added > 0) {
+      isSample = '0';
+      localStorage.setItem(KEYS.isSample, '0');
+      writeJson(KEYS.farmers, farmers);
+      render();
+      showToast(`${added}곳 주소록에 반영했어요.`);
+    } else {
+      showToast('읽어올 수 있는 농가 행이 없어요.');
+    }
+  }
+
+  $('btnBulkImport').addEventListener('click', () => {
+    const t = $('bulkPaste').value.trim();
+    if (!t) { showToast('붙여넣기 내용을 입력해 주세요.'); return; }
+    importText(t);
+    $('bulkPaste').value = '';
+  });
+
+  if ($('btnQuickImportCsv')) $('btnQuickImportCsv').addEventListener('click', () => $('csvFile').click());
+  $('csvFile').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => importText(String(reader.result || ''));
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
+  });
+
+  $('btnClearSample').addEventListener('click', () => {
+    isSample = '0';
+    localStorage.setItem(KEYS.isSample, '0');
+    render();
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  switchTab(activeTab);
+  render();
+})();
+</script>
+</body>
+</html>
