@@ -984,11 +984,20 @@ input::placeholder, textarea::placeholder {
       </div>
       <div class="btn-row">
         <button id="btnSaveSettings" class="btn primary" type="button">설정 저장</button>
-        <button id="btnFaxAction" class="btn primary" type="button">팩스 발주서 인쇄 / PDF 저장</button>
+        <button id="btnMobileFaxSend" class="btn primary" type="button">📤 모바일팩스로 보내기 (PNG+번호복사)</button>
+        <button id="btnCopyFaxNum" class="btn" type="button">📋 팩스번호 복사</button>
+        <button id="btnFaxAction" class="btn" type="button">인쇄 / PDF 저장</button>
         <button id="btnExportOrderCsv" class="btn" type="button">발주서 CSV 저장</button>
       </div>
+      <div class="note-box" style="margin-top:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <strong>📨 팩스 발송 · 수신완료 기록장</strong>
+          <button id="btnLogFaxSent" class="btn small" type="button">+ 방금 발송 기록</button>
+        </div>
+        <div id="faxLogList" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"></div>
+      </div>
       <div class="note-box">
-        <strong>자동 팩스 발송 안내</strong> · 웹사이트 자체만으로는 전화선 팩스를 무료로 직접 보낼 수 없어요. 지금은 버튼 한 번으로 <strong>A4 팩스용 PDF/인쇄 창</strong>을 열어 모바일팩스·PC팩스로 바로 보내게 해 두었어요(지정 팩스번호는 길게 눌러 복사). 추후 <strong>팝빌·바로빌 같은 팩스 API 계정</strong>을 연결하면 진짜 버튼 한 번 자동 발송으로 확장할 수 있어요.
+        <strong>모바일팩스 무료 연동 팁</strong> · <strong>[📤 모바일팩스로 보내기]</strong>를 누르면 발주서가 선명한 <strong>A4 가로 이미지(PNG)</strong>로 변환되고 팩스번호(숫자만)가 자동 복사되며 공유 창이 열려요. 거기서 <strong>모바일팩스</strong> 선택 → 번호 칸에 <strong>붙여넣기</strong> 하시면 끝! (완전 무인 자동발송 API는 전화망 요금 때문에 건당 30~50원 유료입니다.)
       </div>
     </div>
 
@@ -1186,6 +1195,119 @@ input::placeholder, textarea::placeholder {
     ? Number(localStorage.getItem('bnh_feed_store_pos_v1')) : null;
   let lastRouteSummary = localStorage.getItem('bnh_feed_route_summary_v1') || '';
   let farmerSortMode = 'dplus_desc'; // 'dplus_desc' | 'name_asc'
+  let faxLogs = readJson('bnh_feed_fax_log_v1', []);
+  function copyTextSafe(txt) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch { return false; }
+  }
+  function faxDigits() {
+    return String(settings.faxNum || '053)383-4475').replace(/[^0-9]/g, '');
+  }
+  function renderFaxLogs() {
+    const el = $('faxLogList');
+    if (!el) return;
+    if (!faxLogs.length) {
+      el.innerHTML = '<div style="color:var(--muted);">아직 기록된 발송 내역이 없어요. 팩스 보낸 뒤 [+ 방금 발송 기록]을 눌러 주세요.</div>';
+      return;
+    }
+    el.innerHTML = faxLogs.slice(0, 10).map((lg, i) => `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--card);">
+        <div>
+          <strong>${esc(lg.time)}</strong> · ${esc(lg.fax)} · 총 <strong>${lg.total}포</strong>${lg.store ? `(매장 ${lg.store})` : ''}
+          <span style="margin-left:6px;font-size:11px;font-weight:700;padding:2px 6px;border-radius:999px;${lg.received ? 'background:rgba(22,163,74,0.14);color:#15803d;' : 'background:rgba(217,119,6,0.14);color:#b45309;'}">${lg.received ? '✅ 수신완료' : '⏳ 발송됨'}</span>
+        </div>
+        <div style="display:flex;gap:4px;">
+          <button class="btn small" type="button" data-flog="toggle" data-idx="${i}">${lg.received ? '취소' : '수신완료'}</button>
+          <button class="btn small danger" type="button" data-flog="del" data-idx="${i}">삭제</button>
+        </div>
+      </div>`).join('');
+  }
+  function buildFaxPngBlob() {
+    return new Promise((resolve) => {
+      const table = document.querySelector('#faxSheet table.fx-matrix');
+      if (!table) { resolve(null); return; }
+      const W = 2000;
+      const rows = Array.from(table.querySelectorAll('tr'));
+      const colCount = 15;
+      const colW = [66, 106, 118, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 84, 520];
+      const padX = 56, padTop = 148, rowH = 54, hdrH = 48;
+      const H = Math.max(1200, padTop + hdrH * 2 + rows.length * rowH + 96);
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#000000';
+
+      // Title header
+      ctx.font = 'bold 42px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText((settings.sender || '불국사농협 배합사료 주문서') + ' (' + (settings.faxTo || '대구축협') + ')', W / 2, 68);
+      ctx.font = '24px sans-serif';
+      ctx.textAlign = 'left';
+      const now = new Date();
+      const dStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+      ctx.fillText('발송일시: ' + dStr, padX, 116);
+      ctx.textAlign = 'right';
+      ctx.fillText('Tel. ' + (settings.telNum || '053)380-3511~3513') + '   Fax. ' + (settings.faxNum || '053)383-4475'), W - padX, 116);
+
+      // Draw actual DOM table rows onto canvas (monochrome fax crisp!)
+      let y = padTop;
+      const totalTableW = colW.reduce((a, b) => a + b, 0);
+      const scaleX = (W - padX * 2) / totalTableW;
+      const cw = colW.map(w => w * scaleX);
+
+      rows.forEach((tr) => {
+        const isHead = tr.closest('thead') !== null;
+        const isFoot = tr.closest('tfoot') !== null;
+        const h = isHead ? hdrH : (isFoot ? 56 : rowH);
+        const cells = Array.from(tr.children);
+        let ci = 0, x = padX;
+        cells.forEach(cell => {
+          const cs = Number(cell.getAttribute('colspan') || 1);
+          const rs = Number(cell.getAttribute('rowspan') || 1);
+          if (rs > 1 && isHead && y > padTop) { /* handled */ }
+          let w = 0;
+          for (let k = 0; k < cs && ci + k < cw.length; k++) w += cw[ci + k];
+          const ch = rs > 1 ? h * rs : h;
+          ctx.fillStyle = isHead ? '#ECECEC' : (isFoot ? '#F4F4F4' : '#FFFFFF');
+          ctx.fillRect(x, y, w, ch);
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = (isHead || isFoot) ? 2 : 1.5;
+          ctx.strokeRect(x, y, w, ch);
+
+          const txt = (cell.textContent || '').replace(/\s+/g, ' ').trim();
+          if (txt) {
+            ctx.fillStyle = '#000000';
+            ctx.font = (isHead || isFoot) ? 'bold 21px sans-serif' : '20px sans-serif';
+            const align = (ci === colCount - 1 && !isHead) ? 'left' : 'center';
+            ctx.textAlign = align;
+            ctx.textBaseline = 'middle';
+            const tx = align === 'left' ? x + 10 : x + w / 2;
+            const maxChars = Math.max(4, Math.floor((w - 14) / 14));
+            const shown = txt.length > maxChars ? txt.slice(0, maxChars - 1) + '…' : txt;
+            ctx.fillText(shown, tx, y + ch / 2);
+          }
+          x += w;
+          ci += cs;
+        });
+        y += h;
+      });
+
+      canvas.toBlob(blob => resolve(blob), 'image/png');
+    });
+  }
   function todayIso() {
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -1857,6 +1979,7 @@ input::placeholder, textarea::placeholder {
       $('ovAllList').innerHTML = ovRows;
     }
 
+    renderFaxLogs();
     // Farmer list (default: D+ 내림차순 — oldest order first!)
     $('farmerCount').textContent = farmers.length;
     const fList = $('farmerList');
@@ -2159,6 +2282,85 @@ input::placeholder, textarea::placeholder {
       showToast('팩스 발주서 인쇄/PDF 창을 열어요.');
     }
     setTimeout(() => window.print(), 200);
+  });
+
+  if ($('btnCopyFaxNum')) $('btnCopyFaxNum').addEventListener('click', () => {
+    const num = faxDigits();
+    const ok = copyTextSafe(num);
+    showToast(ok ? `팩스번호 ${num} 복사했어요! 모바일팩스에 붙여넣으세요.` : `팩스번호: ${num} (길게 눌러 복사)`);
+  });
+
+  if ($('btnMobileFaxSend')) $('btnMobileFaxSend').addEventListener('click', async () => {
+    const num = faxDigits();
+    copyTextSafe(num);
+    showToast('발주서 이미지(PNG) 만드는 중...');
+    const blob = await buildFaxPngBlob();
+    if (!blob) {
+      showToast('이미지 생성 실패 — 인쇄/PDF 저장을 이용해 주세요.');
+      return;
+    }
+    const d = todayIso();
+    const fname = `불국사농협_사료발주서_${d}.png`;
+    let shared = false;
+    try {
+      const file = new File([blob], fname, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: '불국사농협 사료 발주서',
+          text: num
+        });
+        shared = true;
+        showToast(`번호 ${num} 복사됨 · 모바일팩스에 붙여넣으세요!`);
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+    if (!shared) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`PNG 저장 + 번호 ${num} 복사 완료! 모바일팩스에 첨부하세요.`);
+    }
+  });
+
+  if ($('btnLogFaxSent')) $('btnLogFaxSent').addEventListener('click', () => {
+    const now = new Date();
+    const timeStr = todayIso() + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    const farmSum = orders.reduce((a, o) => a + (Number(o.qty) || 0), 0);
+    const storeSum = FEED_ITEMS.reduce((a, it) => a + (Number(storeQty[it]) || 0), 0);
+    faxLogs.unshift({
+      time: timeStr,
+      fax: settings.faxNum || '053)383-4475',
+      total: farmSum + storeSum,
+      store: storeSum,
+      received: false
+    });
+    writeJson('bnh_feed_fax_log_v1', faxLogs);
+    renderFaxLogs();
+    showToast('발송 기록했어요! 확인되면 [수신완료] 눌러 주세요.');
+  });
+
+  if ($('faxLogList')) $('faxLogList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-flog]');
+    if (!btn) return;
+    const idx = Number(btn.dataset.idx);
+    if (!faxLogs[idx]) return;
+    if (btn.dataset.flog === 'toggle') {
+      faxLogs[idx].received = !faxLogs[idx].received;
+      writeJson('bnh_feed_fax_log_v1', faxLogs);
+      renderFaxLogs();
+      showToast(faxLogs[idx].received ? '수신완료로 표시했어요!' : '발송됨 상태로 되돌렸어요.');
+    } else if (btn.dataset.flog === 'del') {
+      faxLogs.splice(idx, 1);
+      writeJson('bnh_feed_fax_log_v1', faxLogs);
+      renderFaxLogs();
+    }
   });
 
   function downloadCsv(filename, rows) {
