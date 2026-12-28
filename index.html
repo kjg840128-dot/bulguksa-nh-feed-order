@@ -1165,10 +1165,10 @@ input::placeholder, textarea::placeholder {
   #tab-fax               { --sec-soft: #11292a; --sec-border: #115e59; }
 }
 
-#tab-orders .step-top,
-#tab-route .step-top,
-#tab-address .step-top,
-#tab-fax .step-top {
+#tab-orders .step-top, #tab-orders .step-bar,
+#tab-route .step-top, #tab-route .step-bar,
+#tab-address .step-top, #tab-address .step-bar,
+#tab-fax .step-top, #tab-fax .step-bar {
   background: var(--sec-color);
   color: #ffffff;
   padding: 12px 14px;
@@ -1268,6 +1268,237 @@ input::placeholder, textarea::placeholder {
   margin-right: 6px;
 }
 .sec-ico svg { width: 19px; height: 19px; }
+
+
+/* ===== Super Readable 10-Item Feed Picker ===== */
+#quickItems.feed-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+#quickItems .feed-cat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #15803d;
+  background: #dcfce7;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+#quickItems > div:nth-child(2) .feed-cat-label { color: #b45309; background: #fef3c7; }
+#quickItems > div:nth-child(3) .feed-cat-label { color: #334155; background: #e2e8f0; }
+@media (prefers-color-scheme: dark) {
+  #quickItems .feed-cat-label { color: #86efac; background: #143622; }
+  #quickItems > div:nth-child(2) .feed-cat-label { color: #fcd34d; background: #3b2a0b; }
+  #quickItems > div:nth-child(3) .feed-cat-label { color: #cbd5e1; background: #1e293b; }
+}
+#quickItems .feed-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+#quickItems .feed-btn.chip {
+  min-height: 54px;
+  padding: 12px 10px;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  border-radius: 14px;
+  border: 2px solid #cbd5e1;
+  background: var(--card);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  word-break: keep-all;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+  transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+}
+@media (prefers-color-scheme: dark) {
+  #quickItems .feed-btn.chip { border-color: #475569; background: #1e293b; color: #f8fafc; }
+}
+#quickItems .feed-btn.chip:active {
+  transform: scale(0.97);
+}
+#quickItems .feed-btn.chip.active {
+  background: #15803d !important;
+  border-color: #14532d !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(21,128,61,0.34);
+}
+#quickItems .feed-btn.chip.active::before {
+  content: "✓ ";
+  font-weight: 900;
+  margin-right: 4px;
+}
+
+
+#btnQueueItem {
+  font-size: 16px;
+  font-weight: 800;
+  min-height: 48px;
+  border: 2px solid #15803d;
+  color: #15803d;
+  background: #ecfdf5;
+}
+@media (prefers-color-scheme: dark) {
+  #btnQueueItem {
+    border-color: #4ade80;
+    color: #bbf7d0;
+    background: #103220;
+  }
+}
+
+
+/* ===== New Feed Item 1-Time Warning Popup ===== */
+.ni-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.ni-overlay.hidden { display: none !important; }
+.ni-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--card);
+  color: var(--text);
+  border-radius: 22px;
+  padding: 22px 20px 18px;
+  border: 2.5px solid #f59e0b;
+  box-shadow: 0 20px 45px rgba(0,0,0,0.32);
+  text-align: center;
+}
+.ni-badge {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #b45309;
+  margin-bottom: 10px;
+}
+.ni-title {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0 0 8px;
+  line-height: 1.3;
+}
+.ni-desc {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0 0 12px;
+  word-break: keep-all;
+}
+.ni-hist {
+  font-size: 13px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  text-align: left;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.ni-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ni-actions button {
+  min-height: 48px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ni-btn-cancel {
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+.ni-btn-ok {
+  border: 1.5px solid #b45309;
+  background: #d97706;
+  color: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  .ni-badge { background: #3b2a0b; color: #fcd34d; }
+}
+
+
+/* ===== Visual SVG Delivery Route Map ===== */
+.route-map-box {
+  margin: 10px 0 14px;
+  background: var(--card);
+  border: 2px solid var(--sec-border, #c4b5fd);
+  border-radius: 16px;
+  padding: 12px;
+}
+.route-map-box.hidden { display: none !important; }
+.rm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.rm-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #5b21b6;
+}
+@media (prefers-color-scheme: dark) {
+  .rm-title { color: #ddd6fe; }
+}
+.rm-svg-wrap {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #f5f3ff;
+}
+@media (prefers-color-scheme: dark) {
+  .rm-svg-wrap { background: #1e1633; }
+}
+.rm-svg-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rm-gmap-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-decoration: none;
+  background: #6d28d9;
+  color: #ffffff;
+}
+.rm-legend {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--quiet);
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
 
 </style>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
@@ -1444,7 +1675,7 @@ input::placeholder, textarea::placeholder {
         </div>
       </div>
       <div class="btn-row">
-        <button id="btnQueueItem" class="btn small" type="button">+ 이 농가에 품목 하나 더 담기</button>
+        <button id="btnQueueItem" class="btn small" type="button">+ 더 담기</button>
       </div>
       <div id="pendingItemsBox" class="chip-row hidden"></div>
       <div class="grid-2">
@@ -1499,6 +1730,7 @@ input::placeholder, textarea::placeholder {
       <div class="note-box" id="routeHint">
         좌표(위도·경도)가 있는 농가는 <strong>자재센터(산업로 3019) 포함 최적 최단거리(최근접 이웃)</strong>로 자동 정렬되고, 없는 농가는 <strong>구역 순서</strong>로 뒤에 배치됩니다. 현장 사정에 맞게 위·아래 버튼으로 바로 바꿀 수 있어요.
       </div>
+      <div id="routeMapBox" class="route-map-box hidden"></div>
       <div id="orderList" class="order-list"></div>
     </div>
 
@@ -1845,6 +2077,19 @@ input::placeholder, textarea::placeholder {
 <div id="toast" class="toast"></div>
 
 <input id="csvFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0.01;">
+<!-- First-time feed item confirmation popup -->
+<div id="newItemModal" class="ni-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="niTitle">
+  <div class="ni-card">
+    <div class="ni-badge">오발주 주의 · 1회 알림</div>
+    <h3 id="niTitle" class="ni-title">처음 주문하는 사료예요!</h3>
+    <p id="niDesc" class="ni-desc"></p>
+    <div id="niHist" class="ni-hist"></div>
+    <div class="ni-actions">
+      <button id="niCancelBtn" type="button" class="ni-btn-cancel">취소 (다시 선택)</button>
+      <button id="niOkBtn" type="button" class="ni-btn-ok">맞아요, 그대로 담기</button>
+    </div>
+  </div>
+
 <script>
 (function() {
   const FEED_ITEMS = [
@@ -2407,7 +2652,7 @@ input::placeholder, textarea::placeholder {
     $('orderCount').textContent = totalStopsCount;
 
     if (totalStopsCount === 0) {
-      listEl.innerHTML = '<div class="empty">아직 추가된 주문이 없어요. 1단계에서 농가 또는 매장 주문을 넣어 보세요.</div>';
+      listEl.innerHTML = '<div class="empty">아직 추가된 주문이 없어요. 1단계에서 농가 또는 매장 주문을 넣어 보세요.</div>'; if ($('routeMapBox')) $('routeMapBox').classList.add('hidden');
     } else {
       const farmGroups = [];
       const seenAk = new Map();
@@ -2564,6 +2809,95 @@ input::placeholder, textarea::placeholder {
         }
       });
       listEl.innerHTML = cardsHtml.join('');
+
+      // Render crisp inline SVG route diagram (relative lat/lng, N↑) + Google Maps multi-stop link
+      const rmBox = $('routeMapBox');
+      if (rmBox) {
+        const coordStops = unifiedGroups.map((g, gi) => ({
+          dropNo: gDrop[g.key],
+          isStore: g.kind === 'store',
+          label: g.kind === 'store' ? '매장' : (g.items[0]?.o?.name || ''),
+          addr: g.kind === 'store' ? '경주시 산업로 3019 불국사농협 자재센터' : ((g.items[0]?.o?.addr || '').includes('경주') ? g.items[0].o.addr : ('경주시 ' + (g.items[0]?.o?.addr || ''))),
+          lat: g.lat,
+          lng: g.lng
+        }));
+        const withC = coordStops.filter(s => validCoord(s.lat) && validCoord(s.lng));
+        if (withC.length >= 1) {
+          const W = 560, H = 300, PAD = 48;
+          const lats = withC.map(s => s.lat), lngs = withC.map(s => s.lng);
+          let minLat = Math.min(...lats), maxLat = Math.max(...lats);
+          let minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+          const spanLat = Math.max(maxLat - minLat, 0.008);
+          const spanLng = Math.max(maxLng - minLng, 0.008);
+          const midLat = (minLat + maxLat) / 2, midLng = (minLng + maxLng) / 2;
+          const pts = withC.map(s => ({
+            ...s,
+            x: PAD + ((s.lng - (midLng - spanLng / 2)) / spanLng) * (W - PAD * 2),
+            y: H - PAD - ((s.lat - (midLat - spanLat / 2)) / spanLat) * (H - PAD * 2)
+          }));
+          // Subtle grid
+          let grid = '';
+          for (let gx = 1; gx < 4; gx++) {
+            const x = (W / 4) * gx;
+            grid += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="4 4"/>`;
+          }
+          for (let gy = 1; gy < 3; gy++) {
+            const y = (H / 3) * gy;
+            grid += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="4 4"/>`;
+          }
+          // Arrows between consecutive stops
+          let lines = '';
+          for (let i = 0; i < pts.length - 1; i++) {
+            const a = pts[i], b = pts[i + 1];
+            const d = haversineKm(a.lat, a.lng, b.lat, b.lng);
+            const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+            lines += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#6d28d9" stroke-width="3.2" stroke-linecap="round" marker-end="url(#rmArr)" stroke-opacity="0.85"/>`;
+            if (d >= 0.05) {
+              lines += `<rect x="${(mx-22).toFixed(1)}" y="${(my-9).toFixed(1)}" width="44" height="17" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1"/>`;
+              lines += `<text x="${mx.toFixed(1)}" y="${(my+3).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#5b21b6">${d.toFixed(1)}km</text>`;
+            }
+          }
+          // Pins
+          let pins = '';
+          pts.forEach(pt => {
+            const fill = pt.isStore ? '#1d4ed8' : (pt.dropNo === 1 ? '#15803d' : '#6d28d9');
+            pins += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="15" fill="${fill}" stroke="#ffffff" stroke-width="3"/>`;
+            pins += `<text x="${pt.x.toFixed(1)}" y="${(pt.y+5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">${pt.dropNo}</text>`;
+            const shortLbl = String(pt.label || '').slice(0, 5);
+            pins += `<text x="${pt.x.toFixed(1)}" y="${(pt.y+28).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="currentColor">${esc(shortLbl)}</text>`;
+          });
+          // Multi-stop Google Maps route URL
+          const gmapPts = coordStops.filter(s => s.addr).slice(0, 10).map(s => encodeURIComponent(s.addr));
+          const gmapUrl = gmapPts.length >= 2 ? `https://www.google.com/maps/dir/${gmapPts.join('/')}` : `https://www.google.com/maps/search/${gmapPts[0] || ''}`;
+          rmBox.innerHTML = `
+            <div class="rm-head">
+              <div class="rm-title">🗺️ 한눈에 하차 동선도 (총 ${gCount}곳${totalKm > 0 ? ` · 약 ${totalKm.toFixed(1)}km` : ''})</div>
+              <a class="rm-gmap-btn" href="${gmapUrl}" target="_blank" rel="noopener">구글지도 전체 경로 ↗</a>
+            </div>
+            <div class="rm-svg-wrap">
+              <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="하차 동선도">
+                <defs>
+                  <marker id="rmArr" viewBox="0 0 10 10" refX="14" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#6d28d9"/>
+                  </marker>
+                </defs>
+                ${grid}
+                <text x="${W-22}" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#6d28d9">N ↑</text>
+                ${lines}
+                ${pins}
+              </svg>
+            </div>
+            <div class="rm-legend">
+              <span>🟢 1번 첫 하차</span>
+              <span>🔵 자재센터(매장)</span>
+              <span>🟣 일반 농가</span>
+              <span>· 좌표 기준 상대 위치</span>
+            </div>`;
+          rmBox.classList.remove('hidden');
+        } else {
+          rmBox.classList.add('hidden');
+        }
+      }
     }
 
     // Settings inputs
@@ -2894,19 +3228,82 @@ input::placeholder, textarea::placeholder {
     renderPendingItems();
   });
 
+
+  // ===== Per-Farmer Feed Item History (1-time warning popup for never-ordered items) =====
+  const ITEM_HIST_KEY = 'bnh_feed_item_history_v1';
+  let feedItemHistory = (() => {
+    try { return JSON.parse(localStorage.getItem(ITEM_HIST_KEY) || '{}') || {}; }
+    catch { return {}; }
+  })();
+  function saveItemHistory() {
+    try { localStorage.setItem(ITEM_HIST_KEY, JSON.stringify(feedItemHistory)); } catch {}
+  }
+  function getFarmerHistory(name) {
+    const k = String(name || '').trim();
+    if (!k) return [];
+    const set = new Set(Array.isArray(feedItemHistory[k]) ? feedItemHistory[k] : []);
+    orders.forEach(o => {
+      if (String(o.name || '').trim() === k && o.item) set.add(String(o.item).trim());
+    });
+    const fm = farmers.find(f => String(f.name || '').trim() === k);
+    if (fm && fm.defaultItem) set.add(String(fm.defaultItem).trim());
+    return Array.from(set).filter(Boolean);
+  }
+  function recordFarmerHistory(name, items) {
+    const k = String(name || '').trim();
+    if (!k) return;
+    const set = new Set(Array.isArray(feedItemHistory[k]) ? feedItemHistory[k] : []);
+    items.forEach(it => {
+      const s = String(it || '').trim();
+      if (s) set.add(s);
+    });
+    feedItemHistory[k] = Array.from(set);
+    saveItemHistory();
+  }
+  let niPendingCallback = null;
+  function confirmNewItemsIfNeeded(name, items, onConfirm) {
+    const k = String(name || '').trim();
+    if (!k) { onConfirm(); return; }
+    const prev = getFarmerHistory(k);
+    if (prev.length === 0) { onConfirm(); return; } // no prior history yet
+    const newOnes = [...new Set(items.map(x => String(x || '').trim()).filter(x => x && !prev.includes(x)))];
+    if (newOnes.length === 0) { onConfirm(); return; }
+    $('niDesc').innerHTML = `<strong>${esc(k)}</strong>님이 전에 주문한 적 없는<br><strong style="color:#d97706;">${newOnes.map(esc).join(', ')}</strong> 사료예요.<br>이 품목으로 넣을까요?`;
+    $('niHist').innerHTML = `<strong>기존 주문 이력:</strong> ${prev.map(esc).join(', ')}`;
+    niPendingCallback = () => {
+      recordFarmerHistory(k, newOnes);
+      onConfirm();
+    };
+    $('newItemModal').classList.remove('hidden');
+  }
+  $('niCancelBtn').addEventListener('click', () => {
+    niPendingCallback = null;
+    $('newItemModal').classList.add('hidden');
+    $('oItem').focus();
+  });
+  $('niOkBtn').addEventListener('click', () => {
+    const cb = niPendingCallback;
+    niPendingCallback = null;
+    $('newItemModal').classList.add('hidden');
+    if (cb) cb();
+  });
+
   $('btnQueueItem').addEventListener('click', () => {
+    const name = $('oName').value.trim();
     const item = $('oItem').value.trim();
     const qty = Number($('oQty').value);
     if (!item) { showToast('담을 사료 품목을 먼저 선택해 주세요.'); $('oItem').focus(); return; }
     if (!Number.isFinite(qty) || qty <= 0) { showToast('수량을 1 이상으로 입력해 주세요.'); $('oQty').focus(); return; }
-    const ex = pendingItems.find(p => p.item === item);
-    if (ex) ex.qty += qty;
-    else pendingItems.push({ item, qty });
-    $('oItem').value = '';
-    $('oQty').value = '';
-    document.querySelectorAll('#quickItems .chip').forEach(c => c.classList.remove('active'));
-    renderPendingItems();
-    showToast(`${item} ${qty}포 담았어요. 품목을 더 고르거나 [주문 추가]를 누르세요.`);
+    confirmNewItemsIfNeeded(name, [item], () => {
+      const ex = pendingItems.find(p => p.item === item);
+      if (ex) ex.qty += qty;
+      else pendingItems.push({ item, qty });
+      $('oItem').value = '';
+      $('oQty').value = '';
+      document.querySelectorAll('#quickItems .chip').forEach(c => c.classList.remove('active'));
+      renderPendingItems();
+      showToast(`${item} ${qty}포 담았어요. 품목을 더 고르거나 [주문 추가]를 누르세요.`);
+    });
   });
   $('acList').addEventListener('click', e => {
     const btn = e.target.closest('[data-fid]');
@@ -2963,35 +3360,39 @@ input::placeholder, textarea::placeholder {
       if (!curItem) $('oItem').focus(); else $('oQty').focus();
       return;
     }
-    const matched = farmers.find(f => f.name === name);
-    const lat = selectedFarmerCoord.lat ?? (matched && validCoord(matched.lat) ? matched.lat : null);
-    const lng = selectedFarmerCoord.lng ?? (matched && validCoord(matched.lng) ? matched.lng : null);
-    const phone = $('oPhone').value.trim();
-    const addr = $('oAddr').value.trim();
-    const zone = $('oZone').value.trim();
-    const pay = $('oPay').value.trim();
-    const memo = $('oMemo').value.trim();
-    let totalAdded = 0;
-    itemsToAdd.forEach((it, idx) => {
-      orders.push({
-        id: 'o_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
-        name, phone, addr, zone, pay,
-        item: it.item,
-        qty: it.qty,
-        memo, lat, lng
+    const doCommitAdd = () => {
+      const matched = farmers.find(f => f.name === name);
+      const lat = selectedFarmerCoord.lat ?? (matched && validCoord(matched.lat) ? matched.lat : null);
+      const lng = selectedFarmerCoord.lng ?? (matched && validCoord(matched.lng) ? matched.lng : null);
+      const phone = $('oPhone').value.trim();
+      const addr = $('oAddr').value.trim();
+      const zone = $('oZone').value.trim();
+      const pay = $('oPay').value.trim();
+      const memo = $('oMemo').value.trim();
+      let totalAdded = 0;
+      itemsToAdd.forEach((it, idx) => {
+        orders.push({
+          id: 'o_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+          name, phone, addr, zone, pay,
+          item: it.item,
+          qty: it.qty,
+          memo, lat, lng
+        });
+        totalAdded += it.qty;
       });
-      totalAdded += it.qty;
-    });
-    writeJson(KEYS.orders, orders);
-    resetOrderForm();
-    render();
-    // Auto-update farmer's lastOrderDate to today
-    const fmMatch = farmers.find(fm => fm.name === name);
-    if (fmMatch) {
-      fmMatch.lastOrderDate = todayIso();
-      writeJson(KEYS.farmers, farmers);
-    }
-    showToast(`${name} ${itemsToAdd.length}종(총 ${totalAdded}포) 추가됐어요.`);
+      recordFarmerHistory(name, itemsToAdd.map(it => it.item));
+      writeJson(KEYS.orders, orders);
+      // Auto-update farmer's lastOrderDate to today
+      const fmMatch = farmers.find(fm => fm.name === name);
+      if (fmMatch) {
+        fmMatch.lastOrderDate = todayIso();
+        writeJson(KEYS.farmers, farmers);
+      }
+      resetOrderForm();
+      render();
+      showToast(`${name} ${itemsToAdd.length}종(총 ${totalAdded}포) 추가됐어요.`);
+    };
+    confirmNewItemsIfNeeded(name, itemsToAdd.map(it => it.item), doCommitAdd);
   });
 
   $('addrPickBox').addEventListener('click', e => {
@@ -3400,5 +3801,7 @@ input::placeholder, textarea::placeholder {
 })();
 </script>
 
+
+</div>
 </body>
 </html>
