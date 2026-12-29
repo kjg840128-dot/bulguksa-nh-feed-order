@@ -2635,14 +2635,14 @@ input::placeholder, textarea::placeholder {
       const H = 1754;
       const colCount = 15;
       // [상차, 주소, 성명, 사료 10종, 합계, 상세주소·연락처·비고]
-      const colW = [78, 122, 138, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 108, 666];
-      const padX = 56, padTop = 178, padBottom = 56;
+      const colW = [74, 118, 134, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 104, 678];
+      const padX = 16, padTop = 128, padBottom = 16;
       const availH = H - padTop - padBottom;
       const rows = Array.from(table.querySelectorAll('tr'));
       const headRowsCount = rows.filter(r => r.closest('thead')).length || 2;
       const bodyRowsCount = Math.max(1, rows.length - headRowsCount);
-      const hdrH = Math.min(82, Math.max(66, Math.floor(availH * 0.14 / headRowsCount)));
-      const rowH = Math.min(86, Math.max(48, Math.floor((availH - hdrH * headRowsCount) / bodyRowsCount)));
+      const hdrH = Math.min(94, Math.max(76, Math.floor(availH * 0.125 / headRowsCount)));
+      const rowH = Math.max(54, Math.floor((availH - hdrH * headRowsCount) / bodyRowsCount));
 
       const canvas = document.createElement('canvas');
       canvas.width = W;
@@ -2653,17 +2653,17 @@ input::placeholder, textarea::placeholder {
       ctx.fillStyle = '#000000';
 
       // Title header
-      ctx.font = 'bold 62px sans-serif';
+      ctx.font = 'bold 64px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillText((settings.sender || '불국사농협 배합사료 주문서') + ' (' + (settings.faxTo || '대구축협') + ')', W / 2, 82);
-      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText((settings.sender || '불국사농협 배합사료 주문서') + ' (' + (settings.faxTo || '대구축협') + ')', W / 2, 64);
+      ctx.font = 'bold 35px sans-serif';
       ctx.textAlign = 'left';
       const now = new Date();
       const dStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
-      ctx.fillText('배송일: ' + formatKoDate(activeDate) + '   |   발송: ' + dStr, padX, 142);
+      ctx.fillText('배송일: ' + formatKoDate(activeDate) + '   |   발송: ' + dStr, padX, 112);
       ctx.textAlign = 'right';
-      ctx.fillText('Tel. ' + (settings.telNum || '053)380-3511~3513') + '   Fax. ' + (settings.faxNum || '053)383-4475'), W - padX, 142);
+      ctx.fillText('Tel. ' + (settings.telNum || '053)380-3511~3513') + '   Fax. ' + (settings.faxNum || '053)383-4475'), W - padX, 112);
 
       const totalTableW = colW.reduce((a, b) => a + b, 0);
       const scaleX = (W - padX * 2) / totalTableW;
@@ -2687,12 +2687,14 @@ input::placeholder, textarea::placeholder {
       // Clean 2-line wrap map for narrow feed header names
       const HEADER_WRAP = {
         '비육중송': ['비육', '중송'],
+        '비육중송F': ['비육', '중송F'],
         '큰소중기F': ['큰소', '중기F'],
         '팔공2호': ['팔공', '2호'],
         '팔공3호': ['팔공', '3호'],
         '번식P': ['번식P'],
         '2호': ['2호'],
         '팔공슈퍼송아지': ['팔공슈퍼', '송아지'],
+        '팔공슈퍼송아지P': ['팔공슈퍼', '송아지P'],
         '도그세이브': ['도그', '세이브'],
         '육계후기P': ['육계', '후기P'],
         '산란중기M': ['산란', '중기M'],
@@ -2736,22 +2738,22 @@ input::placeholder, textarea::placeholder {
             if (isHead) {
               const lines = HEADER_WRAP[txt] || [txt];
               ctx.textAlign = 'center';
-              ctx.font = lines.length > 1 ? 'bold 25px sans-serif' : (txt.length >= 6 ? 'bold 27px sans-serif' : 'bold 31px sans-serif');
+              ctx.font = lines.length > 1 ? 'bold 28px sans-serif' : (txt.length >= 6 ? 'bold 29px sans-serif' : 'bold 34px sans-serif');
               if (lines.length === 1) {
-                ctx.fillText(lines[0], x + w / 2, y + ch / 2, w - 10);
+                ctx.fillText(lines[0], x + w / 2, y + ch / 2, w - 8);
               } else {
-                const gap = 28;
+                const gap = 32;
                 const startY = y + ch / 2 - ((lines.length - 1) * gap) / 2;
-                lines.forEach((ln, li) => ctx.fillText(ln, x + w / 2, startY + li * gap, w - 8));
+                lines.forEach((ln, li) => ctx.fillText(ln, x + w / 2, startY + li * gap, w - 6));
               }
             } else {
               const isDetailCol = (ci === colCount - 1);
               ctx.textAlign = isDetailCol ? 'left' : 'center';
               const tx = isDetailCol ? x + 12 : x + w / 2;
               if (isDetailCol) {
-                ctx.font = txt.length > 26 ? 'bold 25px sans-serif' : 'bold 29px sans-serif';
+                ctx.font = txt.length > 26 ? 'bold 28px sans-serif' : 'bold 33px sans-serif';
               } else {
-                ctx.font = isFoot ? 'bold 34px sans-serif' : 'bold 34px sans-serif';
+                ctx.font = isFoot ? 'bold 40px sans-serif' : 'bold 39px sans-serif';
               }
               ctx.fillText(txt, tx, y + ch / 2, w - 14);
             }
@@ -2904,9 +2906,47 @@ input::placeholder, textarea::placeholder {
     '마동': 5, '시래': 6, '시동': 7, '방어': 8, '신계': 9, '외동': 10
   };
 
-  function tsp2Opt(stops) {
-    if (stops.length <= 2) return stops;
-    // Start from the stop furthest south (outermost) or nearest to edge so truck sweeps cleanly across zones
+  const GYEONGJU_TG = { name: '경주톨게이트', lat: 35.8101375, lng: 129.1905156 };
+  function tsp2Opt(stops, origin) {
+    if (stops.length <= 1) return stops;
+    // Open path anchored at origin (경주톨게이트): minimize total driving distance from origin
+    if (origin && validCoord(origin.lat) && validCoord(origin.lng)) {
+      const pool = stops.slice();
+      const path = [];
+      let curLat = origin.lat, curLng = origin.lng;
+      while (pool.length > 0) {
+        let bi = 0, bd = Infinity;
+        for (let i = 0; i < pool.length; i++) {
+          const d = haversineKm(curLat, curLng, pool[i].lat, pool[i].lng);
+          if (d < bd) { bd = d; bi = i; }
+        }
+        const next = pool.splice(bi, 1)[0];
+        path.push(next);
+        curLat = next.lat; curLng = next.lng;
+      }
+      let improved = true;
+      while (improved) {
+        improved = false;
+        for (let i = 0; i < path.length - 1; i++) {
+          for (let j = i + 1; j < path.length; j++) {
+            const pLat = i === 0 ? origin.lat : path[i-1].lat;
+            const pLng = i === 0 ? origin.lng : path[i-1].lng;
+            const dBefore =
+              haversineKm(pLat, pLng, path[i].lat, path[i].lng) +
+              (j + 1 < path.length ? haversineKm(path[j].lat, path[j].lng, path[j+1].lat, path[j+1].lng) : 0);
+            const dAfter =
+              haversineKm(pLat, pLng, path[j].lat, path[j].lng) +
+              (j + 1 < path.length ? haversineKm(path[i].lat, path[i].lng, path[j+1].lat, path[j+1].lng) : 0);
+            if (dAfter + 1e-6 < dBefore) {
+              const seg = path.slice(i, j + 1).reverse();
+              path.splice(i, seg.length, ...seg);
+              improved = true;
+            }
+          }
+        }
+      }
+      return path;
+    }
     let bestPath = null;
     let bestDist = Infinity;
     for (let start = 0; start < stops.length; start++) {
@@ -2921,7 +2961,6 @@ input::placeholder, textarea::placeholder {
         }
         path.push(pool.splice(bi, 1)[0]);
       }
-      // 2-opt improvement (open path)
       let improved = true;
       while (improved) {
         improved = false;
@@ -2956,6 +2995,10 @@ input::placeholder, textarea::placeholder {
     }
 
     // Group farm orders by address so same address always stays together
+    // Preserve original input order for the fax order sheet even after optimal route sorting
+    let seqCursor = 0;
+    orders.forEach(o => { if (!Number.isFinite(o.inputSeq)) o.inputSeq = seqCursor++; else seqCursor = Math.max(seqCursor, o.inputSeq + 1); });
+
     const addrBuckets = new Map();
     orders.forEach(o => {
       const ak = normAddrKey(o);
@@ -3012,15 +3055,15 @@ input::placeholder, textarea::placeholder {
       }
     });
 
-    const orderedZones = tsp2Opt(clustersWithCoord).concat(
+    const orderedZones = tsp2Opt(clustersWithCoord, GYEONGJU_TG).concat(
       clustersNoCoord.sort((a, b) => (ZONE_ORDER[a.zone] || 99) - (ZONE_ORDER[b.zone] || 99))
     );
 
     const newOrders = [];
-    const zoneSeqNames = [];
+    const zoneSeqNames = ['경주톨게이트'];
     let newStoreLoadPos = null; // drop index among all stops (0 = first drop)
     let stopCounter = 0;
-    let prevStopLat = null, prevStopLng = null;
+    let prevStopLat = GYEONGJU_TG.lat, prevStopLng = GYEONGJU_TG.lng;
 
     orderedZones.forEach(c => {
       zoneSeqNames.push(c.zone);
@@ -3066,7 +3109,7 @@ input::placeholder, textarea::placeholder {
     localStorage.setItem('bnh_feed_store_pos_v1', storeRoutePos === null ? '' : String(storeRoutePos));
     localStorage.setItem('bnh_feed_route_summary_v1', lastRouteSummary);
     render();
-    showToast(`인접 동네 최적 동선 완료! (${lastRouteSummary})`);
+    showToast(`경주톨게이트 출발 최적 동선 완료! (${lastRouteSummary})`);
   }
 
   function switchSub(group, sub) {
@@ -3503,12 +3546,14 @@ input::placeholder, textarea::placeholder {
           items: {},
           extra: [],
           sum: 0,
-          firstIdx: idx
+          firstIdx: idx,
+          inputSeq: Number.isFinite(o.inputSeq) ? o.inputSeq : idx
         };
         gMap.set(key, entry);
         grouped.push(entry);
       }
       const g = gMap.get(key);
+      if (Number.isFinite(o.inputSeq) && o.inputSeq < g.inputSeq) g.inputSeq = o.inputSeq;
       const q = Number(o.qty) || 0;
       if (FEED_ITEMS.includes(o.item)) {
         g.items[o.item] = (g.items[o.item] || 0) + q;
@@ -3538,9 +3583,9 @@ input::placeholder, textarea::placeholder {
       if (!(ak in addrLoadMap)) addrLoadMap[ak] = nextLoadNo++;
     });
 
-    // 발주서 보기: 농가 줄만 먼저 상차 순으로 출력하고, '매 장' 줄은 항상 '합 계' 바로 위에 고정 (상차 번호는 동선 순서 그대로 유지!)
+    // 발주서 보기: 최적 동선 후에도 항상 입력 순서대로 상단부터 아래로 유지하고, 왼쪽 '상차' 번호만 동선 기준으로 표시 ('매 장' 줄은 '합 계' 바로 위 고정)
     let tbodyHtml = '';
-    const farmLoadRows = loadOrderedAll.filter(g => !g.isStore);
+    const farmLoadRows = dropCombined.filter(g => !g.isStore).slice().sort((a, b) => (a.inputSeq - b.inputSeq) || (a.firstIdx - b.firstIdx));
     farmLoadRows.forEach((g) => {
       const loadNo = addrLoadMap[normAddrKey(g)];
       const cells = FEED_ITEMS.map(it => {
@@ -3933,13 +3978,15 @@ input::placeholder, textarea::placeholder {
       const pay = $('oPay').value.trim();
       const memo = $('oMemo').value.trim();
       let totalAdded = 0;
+      let nextInputSeq = orders.reduce((m, x, xi) => Math.max(m, Number.isFinite(x.inputSeq) ? x.inputSeq : xi), -1) + 1;
       itemsToAdd.forEach((it, idx) => {
         orders.push({
           id: 'o_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
           name, phone, addr, zone, pay,
           item: it.item,
           qty: it.qty,
-          memo, lat, lng
+          memo, lat, lng,
+          inputSeq: nextInputSeq++
         });
         totalAdded += it.qty;
       });
